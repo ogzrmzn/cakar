@@ -40,6 +40,11 @@ svg{display:block}
   background:var(--surface);border:1px solid var(--border);color:#cfd5e2}
 .btn-main{width:100%;height:56px;border-radius:18px;background:#fff;color:#000;font-size:17px;font-weight:700}
 .btn-main:active,.icon-btn:active{transform:scale(.96)}
+[hidden]{display:none!important}
+.btn-sec{height:46px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);font-size:14px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:8px;color:#e4e8f0}
+.btn-sec:active{transform:scale(.97)}
+.btn-sec.danger{color:#ff8a8a}
 
 /* =====================================================================
    1) UYARI EKRANI
@@ -51,7 +56,21 @@ svg{display:block}
 .intro-head img{width:84px;height:84px;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.1),-16px 14px 50px -10px #2a5bff,16px 14px 50px -10px #ff2a3a}
 .intro-head h1{font-size:28px;letter-spacing:-.02em;margin:18px 0 6px}
 .intro-head p{margin:0;color:var(--muted);font-size:15px}
-.intro-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:18px}
+.intro-body{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
+.intro-card{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:18px}
+/* Yardım (bilgi butonuyla açılır; ilk açılıştaki uyarıda görünmez) */
+.help{display:none}
+#intro.info-mode .help{display:block}
+.help h3{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9aa3b8;margin:2px 2px 12px}
+.tips{display:grid;gap:10px;margin-bottom:16px}
+.tip{display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.35;color:#c4cbd9}
+.tip i{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--accent);font-style:normal}
+.tip b{color:#fff;font-weight:600}
+.keys{font-size:13px;color:#aeb6c6;line-height:2.1;margin:0 0 16px}
+kbd{font:600 12px var(--font);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:2px 6px}
+.help-actions{display:flex;gap:8px;margin-bottom:8px}
+.help-actions .btn-sec{flex:1}
+.ver{font-size:12px;color:#5d6476;text-align:center;margin:12px 0 0}
 .note{display:flex;gap:12px;padding:4px 0 14px}
 .note+.note{border-top:1px solid var(--border);padding-top:14px}
 .note .ic{flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center}
@@ -59,8 +78,8 @@ svg{display:block}
 .note b{display:block;font-size:15px;margin-bottom:3px}
 .note p{margin:0;font-size:14px;line-height:1.45;color:#aeb6c6}
 @media (orientation:landscape) and (max-height:560px){
-  .intro{flex-direction:row;gap:36px}
-  .intro-head{flex:0 0 240px}
+  .intro{flex-direction:row;gap:36px;align-items:flex-start}
+  .intro-head{flex:0 0 240px;position:sticky;top:calc(24px + var(--st))}   /* logo kaydırırken üstte kalır */
 }
 
 /* =====================================================================
@@ -72,12 +91,18 @@ svg{display:block}
 .top{display:flex;align-items:center;justify-content:space-between;margin:4px 4px 18px}
 .top h1{font-size:26px;letter-spacing:-.02em;margin:0}
 .top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.top-actions{display:flex;gap:8px}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
-.theme{text-align:left;border-radius:22px;background:var(--surface);border:1px solid var(--border);padding:10px 10px 14px;
+.theme{position:relative;text-align:left;border-radius:22px;background:var(--surface);border:1px solid var(--border);padding:10px 10px 14px;
   transition:transform .15s,background .2s}
 .theme:active{transform:scale(.97);background:var(--surface-2)}
 .theme b{display:block;font-size:16px;margin:12px 4px 2px;letter-spacing:-.01em}
 .theme small{display:block;font-size:12.5px;color:var(--muted);margin:0 4px;line-height:1.35}
+/* son kullanılan tema rozeti */
+.theme .last{position:absolute;top:16px;right:16px;display:none;font-size:10px;font-weight:800;letter-spacing:.04em;
+  color:#111;background:var(--accent);border-radius:99px;padding:3px 8px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.theme.is-last .last{display:block}
+.theme.is-last{border-color:rgba(255,176,32,.45)}
 /* Mini ışık çubuğu önizlemesi (yavaş, güvenli animasyon) */
 .bar{display:flex;gap:4px;height:70px;padding:9px;border-radius:15px;background:#0a0b0f;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
@@ -94,7 +119,7 @@ svg{display:block}
    3) CANLI EKRAN
    ===================================================================== */
 #live{background:#000}
-#cv{position:absolute;inset:0;width:100%;height:100%}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .hud{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
 .hud>*{pointer-events:auto}
 .hud.hidden{opacity:0}
@@ -104,8 +129,13 @@ svg{display:block}
   padding:calc(12px + var(--st)) calc(14px + var(--sr)) 0 calc(14px + var(--sl))}
 .round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
 .round:active{transform:scale(.92)}
-.title-pill{flex:1;min-width:0;height:40px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;
-  font-size:14px;font-weight:600;padding:0 14px;white-space:nowrap;overflow:hidden}
+.title-pill{flex:1;min-width:0;height:44px;border-radius:99px;display:flex;align-items:center;gap:2px;
+  font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden}
+/* başlıktaki ‹ › okları: canlı ekrandan çıkmadan tema değiştir */
+.title-pill .nav{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#d4d9e4}
+.title-pill .nav:active{background:rgba(255,255,255,.14)}
+.title-pill .name{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+.title-pill .name > span:first-child{overflow:hidden;text-overflow:ellipsis}
 .title-pill .fast{font-size:11px;font-weight:700;color:#000;background:var(--accent);border-radius:99px;padding:2px 7px;display:none}
 .title-pill .fast.on{display:inline-block}
 
@@ -118,6 +148,9 @@ svg{display:block}
   border:1px solid rgba(255,255,255,.1);transition:background .2s,transform .1s}
 .dock-btn:active .b{transform:scale(.92)}
 .dock-btn.on .b{background:#fff;color:#000;border-color:#fff}
+#btnSiren.on .b{animation:ring 1.5s ease-out infinite}            /* siren çalarken yumuşak halka */
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){#btnSiren.on .b{animation:none}}
 .dock-btn.horn .b{width:70px;height:70px;background:linear-gradient(145deg,#ffb020,#ff6a00);color:#1a0d00;border:0;
   box-shadow:0 8px 28px -6px rgba(255,120,0,.75)}
 .dock-btn.horn.held .b{transform:scale(.9);filter:brightness(1.25)}
@@ -190,6 +223,7 @@ svg{display:block}
 .seg button{flex:1;padding:10px 4px;border-radius:11px;font-size:13.5px;font-weight:600;color:#aab2c4;transition:background .2s}
 .seg button.on{background:#fff;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.35);text-shadow:none}
 .seg.mini{margin-top:10px}
+.sub-label{font-size:12px;font-weight:600;color:#9aa3b8;margin:12px 2px 8px}
 /* Hızlı mod kartı */
 .fast-card{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:16px;background:rgba(255,176,32,.07);
   border:1px solid rgba(255,176,32,.16)}
@@ -215,8 +249,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .switch.on::after{transform:translateX(20px)}
 
 /* Bildirim ve onay penceresi */
-#toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translateX(-50%);padding:9px 16px;border-radius:99px;
-  font-size:14px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap;z-index:20}
+#toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translateX(-50%);padding:9px 16px;border-radius:20px;
+  font-size:14px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .3s;z-index:20;
+  width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
 #toast.show{opacity:1}
 .modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
 .modal.hidden{display:none}
@@ -227,6 +262,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .modal-actions button{flex:1;height:50px;border-radius:15px;font-weight:700;font-size:15px}
 .modal-actions .cancel{background:var(--surface-2)}
 .modal-actions .ok{background:var(--accent);color:#000}
+.modal-actions .ok.danger{background:#ff5a5a;color:#fff}
 </style>
 </head>
 <body>
@@ -239,6 +275,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
       <h1>Çakar &amp; Siren</h1>
       <p>Film, video ve eğlence için ışık ve siren efektleri</p>
     </div>
+    <div class="intro-body">
     <div class="intro-card">
       <div class="note"><div class="ic y" data-icon="shield"></div>
         <div><b>Yalnızca eğlence ve film çekimi</b>
@@ -247,7 +284,30 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
         <div><b>Işığa duyarlılık (epilepsi) uyarısı</b>
           <p>Yanıp sönen parlak ışıklar içerir. Işığa duyarlı epilepsiniz varsa kullanmayın; baş dönmesi, görme
              bozukluğu veya kas seğirmesi olursa hemen durdurun.</p></div></div>
-      <button id="btnOk" class="btn-main">Anladım</button>
+    </div>
+
+    <!-- Yardım: yalnızca bilgi (i) butonuyla açıldığında görünür -->
+    <div class="intro-card help">
+      <h3>Nasıl kullanılır</h3>
+      <div class="tips">
+        <div class="tip"><i data-icon="tap" data-size="18"></i><span><b>Ekrana dokun:</b> kontrolleri göster / gizle</span></div>
+        <div class="tip"><i data-icon="swipe" data-size="18"></i><span><b>Sağa-sola kaydır</b> ya da üstteki okları kullan: tema değiştir</span></div>
+        <div class="tip"><i data-icon="horn" data-size="18"></i><span><b>Korna:</b> basılı tuttuğun sürece çalar</span></div>
+        <div class="tip"><i data-icon="sliders" data-size="18"></i><span><b>Ayarlar:</b> desen, hız, siren sesi, ışık gücü</span></div>
+        <div class="tip"><i data-icon="rotate" data-size="18"></i><span><b>Döndür:</b> ekranı yatay / dikey kilitle</span></div>
+      </div>
+      <h3>Klavye (bilgisayarda)</h3>
+      <p class="keys"><kbd>Boşluk</kbd> siren · <kbd>H</kbd> korna (basılı tut) · <kbd>←</kbd> <kbd>→</kbd> tema ·
+        <kbd>↑</kbd> <kbd>↓</kbd> hız · <kbd>1</kbd>–<kbd>7</kbd> desen · <kbd>S</kbd> ayarlar · <kbd>F</kbd> tam ekran · <kbd>Esc</kbd> geri</p>
+      <div class="help-actions">
+        <button class="btn-sec" id="btnInstall2"><span data-icon="download" data-size="18"></span>Ana ekrana ekle</button>
+        <button class="btn-sec" id="btnShare"><span data-icon="share" data-size="18"></span>Paylaş</button>
+      </div>
+      <button class="btn-sec danger" id="btnReset" style="width:100%"><span data-icon="reset" data-size="18"></span>Ayarları sıfırla</button>
+      <p class="ver">Sürüm 1.3</p>
+    </div>
+
+    <button id="btnOk" class="btn-main">Anladım</button>
     </div>
   </div>
 </section>
@@ -257,7 +317,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
   <div class="home">
     <header class="top">
       <div><h1>Çakar &amp; Siren</h1><p>Bir tema seçin</p></div>
-      <button class="icon-btn" id="btnInfo" aria-label="Uyarılar" data-icon="info"></button>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnInstall" aria-label="Ana ekrana ekle" data-icon="download" hidden></button>
+        <button class="icon-btn" id="btnInfo" aria-label="Yardım" data-icon="info"></button>
+      </div>
     </header>
     <div class="themes" id="themes"></div>
     <p class="fine">Yalnızca eğlence, oyun ve film/video çekimi içindir. Trafikte kullanmayın.</p>
@@ -270,7 +333,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
   <div class="hud" id="hud">
     <div class="hud-top">
       <button class="round glass" id="btnClose" aria-label="Kapat" data-icon="x"></button>
-      <div class="title-pill glass"><span id="liveName"></span><span class="fast" id="fastBadge">HIZLI</span></div>
+      <div class="title-pill glass">
+        <button class="nav" id="prevTheme" aria-label="Önceki tema" data-icon="chevL" data-size="20"></button>
+        <div class="name"><span id="liveName"></span><span class="fast" id="fastBadge">HIZLI</span></div>
+        <button class="nav" id="nextTheme" aria-label="Sonraki tema" data-icon="chevR" data-size="20"></button>
+      </div>
       <button class="round glass" id="btnRotate" aria-label="Ekranı döndür" data-icon="rotate"></button>
       <button class="round glass" id="btnFs" aria-label="Tam ekran" data-icon="max"></button>
     </div>
@@ -304,6 +371,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
         <section class="sec view">
           <h3><span data-icon="eye" data-size="15"></span>Görünüm</h3>
           <div class="seg" id="views"></div>
+          <div class="sub-label">Işık gücü</div>
+          <div class="seg" id="power"></div>
         </section>
       </div>
 
@@ -319,10 +388,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <div id="toast" class="glass"></div>
 <div id="modal" class="modal hidden">
   <div class="modal-card">
-    <h2><span data-icon="zap"></span>Hızlı mod</h2>
-    <p>Hızlı mod, gerçek tepe lambaları gibi saniyede 3'ten fazla (en fazla 12) flaş üretir. Bu hız, ışığa duyarlı
-       epilepsisi olan kişilerde nöbet tetikleyebilir. Çevrenizde böyle biri varsa açmayın. Rahatsızlık hissederseniz hemen kapatın.</p>
-    <div class="modal-actions"><button class="cancel" id="modalNo">Vazgeç</button><button class="ok" id="modalYes">Anladım, aç</button></div>
+    <h2><span id="modalIcon"></span><span id="modalTitle"></span></h2>
+    <p id="modalText"></p>
+    <div class="modal-actions"><button class="cancel" id="modalNo">Vazgeç</button><button class="ok" id="modalYes"></button></div>
   </div>
 </div>
 
@@ -356,7 +424,14 @@ const ICONS = {
   p_scan:'<path d="M3 12h16M15 7.5l4.5 4.5-4.5 4.5"/><circle cx="5" cy="12" r="2" fill="currentColor"/>',
   p_orig:'<rect x="2" y="8" width="20" height="8" rx="2.5"/><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="9.5" cy="12" r="1.6" fill="currentColor"/><circle cx="14.5" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
   p_rotator:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
-  p_strobe:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor"/>'
+  p_strobe:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor"/>',
+  chevL:'<path d="m15 18-6-6 6-6"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
+  tap:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+  swipe:'<path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
 };
 const icon = (n, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon, +el.dataset.size || (el.dataset.icon === 'horn' ? 28 : 22)));
@@ -375,7 +450,7 @@ const THEMES = [
   // order: kendi "Orijinal" deseni → 1. adım: kırmızı 1-3 + mavi 7-9 birlikte, 2. adım: kırmızı 4-6 + mavi 10-12 birlikte
   { id:'serit12',   name:'12 LED Çakar',      desc:'Tek sıra, 6 kırmızı · 6 mavi',            rows:1,
     modules:mods('R:L R:L R:L R:L R:L R:L B:R B:R B:R B:R B:R B:R'),
-    order:[[0,1,2,6,7,8],[3,4,5,9,10,11]], burst:3, boost:2.6, pattern:'orig', sound:'yelp' },   // boost: ışık gücü (1 = normal)
+    order:[[0,1,2,6,7,8],[3,4,5,9,10,11]], burst:3, power:'max', pattern:'orig', sound:'yelp' },   // power: varsayılan ışık gücü
   { id:'ledbar',    name:'LED Tepe Lambası',  desc:'Uzun ışık çubuğu, sıralı hızlı çakma',  modules:mods('B:L B:L B:L B:L R:R R:R R:R R:R'), pattern:'scan',   sound:'yelp'  },
   { id:'beyazorta', name:'Beyaz Ortalı',      desc:'Mavi-kırmızı, ortada beyaz flaşlar',    modules:mods('B:L B:L B:L W:CL W:CR R:R R:R R:R'), pattern:'quad', sound:'phaser'},
   { id:'ambulans',  name:'Kırmızı-Beyaz',     desc:'Ambulans tarzı',                        modules:mods('R:L W:R'),                         pattern:'alt',    sound:'hilo'  },
@@ -409,6 +484,8 @@ const PATTERNS = {
   rotator:{ name:'Döner',   continuous:true },
   strobe: { name:'Strobe',  env:[.008,.05], steps:() => [[['ALL'],60],[[],300],[['ALL'],60],[[],300]] },
 };
+// Işık gücü seçenekleri (Ayarlar → Görünüm → Işık gücü). v: ek ışık katmanlarının çarpanı (1 = normal)
+const POWER = { normal:{ name:'Normal', v:1 }, strong:{ name:'Güçlü', v:1.8 }, max:{ name:'Çok güçlü', v:2.6 } };
 const PATTERN_SUB = { orig:'3\'er çakma', alt:'Sırayla', double:'İkili flaş', quad:'Dörtlü flaş', scan:'Soldan sağa', rotator:'Döner lamba', strobe:'Hepsi birden' };
 
 /* GÜVENLİK
@@ -474,6 +551,23 @@ function sprite(kind, color){
       grd.addColorStop(0, '#fff'); grd.addColorStop(.16, 'rgba(255,255,255,.95)'); grd.addColorStop(.32, `rgba(${wr},${wg},${wb},.85)`);
       grd.addColorStop(.6, rgba(.35)); grd.addColorStop(1, rgba(0)); }
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
+    return c;
+  });
+}
+// Işık gücü katmanları (ikinci çekirdek + geniş renkli hâleler) tek dokuda; yumuşak ışık olduğu için
+// yarım çözünürlükte tutulur → bellek dostu ve hızlı
+function boostSprite(color, r, B){
+  r = Math.max(2, Math.round(r));
+  return cached('boost' + color + r + '|' + Math.round(B * 10), () => {
+    const D = r * 12, S = Math.max(8, Math.ceil(D / 2)), k = S / D;
+    const c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), gain = gainOf(color);
+    g.globalCompositeOperation = 'lighter';
+    const put = (img, d, a) => { g.globalAlpha = Math.min(1, a); const z = d * k; g.drawImage(img, S/2 - z/2, S/2 - z/2, z, z); };
+    put(podSprite(color, r), Math.ceil(r * 6.2), B * .7);
+    put(sprite('glow', color), r * 12, .55 * B * gain);
+    put(sprite('glow', color), r * 4.5, .7 * B * gain);
+    put(sprite('core', color), r * 2.2, .35 * B);
     return c;
   });
 }
@@ -583,7 +677,7 @@ class LightEngine {
    ===================================================================== */
 class LightRenderer {
   constructor(canvas){ this.cv = canvas; this.ctx = canvas.getContext('2d'); this.layer = document.createElement('canvas');
-    this.q = 1; this.slow = 0; this.cssW = 0; this.cssH = 0; this.dirty = true; }
+    this.q = 1; this.slow = 0; this.cssW = 0; this.cssH = 0; this.dirty = true; this.boost = 1; }
   configure(theme, view, fast){ this.theme = theme; this.view = view; this.fast = fast; this.dirty = true; }
   fit(){
     const w = this.cv.clientWidth, h = this.cv.clientHeight;
@@ -676,6 +770,7 @@ class LightRenderer {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     g.drawImage(this.layer, 0, 0);
     g.globalCompositeOperation = 'lighter';
+    const acc = new Map();                                       // renk başına birleştirilen ekran boyu efektler
     mods.forEach((x, i) => {
       if (x.I < .004) return;
       const h = this.heads[i], col = x.color, gain = gainOf(col), sw = x.sweep;
@@ -690,9 +785,14 @@ class LightRenderer {
         g.globalAlpha = I;      this.put(glow, cx, H / 2, Math.max(cw * 2.2, H * 1.1));
         g.globalAlpha = I * .5; this.put(core, cx, H / 2, Math.min(cw, H) * .9);
         if (!this.fast){ g.globalAlpha = I * .3 * area; this.put(glow, cx, H / 2, diag * 1.6); }
+        const Bw = (this.boost || 1) - 1;                          // ışık gücü: ışık panelinde daha geniş, daha yoğun renk
+        if (Bw > 0){
+          g.globalAlpha = Math.min(1, I * .45 * Bw); this.put(glow, cx, H / 2, Math.max(cw * 3, H * 1.4));
+          g.globalAlpha = Math.min(1, I * .3 * Bw);  this.put(core, cx, H / 2, Math.min(cw, H));
+        }
         return;
       }
-      if (!this.fast){ g.globalAlpha = I * .06 * gain * area; g.fillStyle = col; g.fillRect(0, 0, W, H); }  // ortam sisi
+      const B = (this.boost || 1) - 1;                            // ışık gücü (Ayarlar → Işık gücü)
       const pod = podSprite(col, h.pitch * .42), ps = pod.width;
       h.pods.forEach(p => {
         const b = (sw == null || h.multi) ? I : I * Math.exp(-Math.pow(p.sx - sw * 1.4, 2) * 1.1);
@@ -703,30 +803,41 @@ class LightRenderer {
       const [lx, ly, lw, lh] = h.lens;
       g.globalAlpha = I * .3 * gain; g.fillStyle = col; rrect(g, lx, ly, lw, lh, h.R * .7); g.fill();
       const bx = h.cx + (!h.multi && sw != null ? sw * h.w * .35 : 0);
-      g.globalAlpha = I * .8 * gain;         this.put(glow, bx, h.cy, Math.max(h.w, h.h) * 1.6);
-      g.globalAlpha = I * .45 * gain * area; this.put(glow, bx, h.cy, diag * 1.3);
-      const sa = Math.sqrt(area);
-      g.globalAlpha = Math.min(1, I * .5 + k * .4) * sa; this.put(core, bx, h.cy, W * (1.6 + .6 * k), h.pitch * .35);
-      g.globalAlpha = (I * .3 + k * .2) * sa;             this.put(glow, bx, h.cy, W * 2.4, h.pitch * 1.4);
-      if (k > .02 && !this.fast){
-        g.globalAlpha = k * .4; this.put(core, bx, h.cy, Math.min(h.w, h.h) * .9);
-        g.globalAlpha = k * .1 * area; g.fillStyle = col; g.fillRect(0, 0, W, H);
-      }
-      // GÜÇLÜ IŞIK (theme.boost): temaya özel ek ışık katmanları — LED'ler "patlar"
-      const B = (this.theme.boost || 1) - 1;
+      g.globalAlpha = I * .8 * gain; this.put(glow, bx, h.cy, Math.max(h.w, h.h) * 1.6);          // bölme parlaması
+      if (k > .02 && !this.fast){ g.globalAlpha = k * .4; this.put(core, bx, h.cy, Math.min(h.w, h.h) * .9); }
       if (B > 0){
-        const pr = h.pitch * .42;
-        h.pods.forEach(p => {                                     // her LED: ikinci çekirdek + geniş renkli hâle
-          g.globalAlpha = I * Math.min(1, B * .7); g.drawImage(pod, p.x - ps / 2, p.y - ps / 2);
-          g.globalAlpha = Math.min(1, I * .55 * B * gain); this.put(glow, p.x, p.y, pr * 12);    // geniş renkli hâle
-          g.globalAlpha = Math.min(1, I * .7 * B * gain);  this.put(glow, p.x, p.y, pr * 4.5);   // yoğun renkli çekirdek ışığı
-          g.globalAlpha = I * .35 * B;                     this.put(core, p.x, p.y, pr * 2.2);
+        // LED'ler "patlar": az LED'li bölmede her LED'e tam hâle; çok LED'li bölmede (performans için) ikinci çekirdek
+        const pr = h.pitch * .42, many = h.pods.length > 6;
+        const bs = many ? null : boostSprite(col, pr, B), bd = pr * 12;
+        h.pods.forEach(p => {
+          const b = (sw == null || h.multi) ? I : I * Math.exp(-Math.pow(p.sx - sw * 1.4, 2) * 1.1);
+          if (b < .01) return;
+          if (bs){ g.globalAlpha = b; g.drawImage(bs, p.x - bd / 2, p.y - bd / 2, bd, bd); }
+          else { g.globalAlpha = b * Math.min(1, B * .7); g.drawImage(pod, p.x - ps / 2, p.y - ps / 2); }
         });
-        g.globalAlpha = Math.min(1, I * .7 * B * gain); this.put(glow, bx, h.cy, h.pitch * 9, h.pitch * 6);  // bölme parlaması
-        g.globalAlpha = Math.min(1, I * .4 * B * gain * area); this.put(glow, bx, h.cy, diag * 1.2);        // çevreye taşan renkli ışık
-        g.globalAlpha = Math.min(1, I * .15 * B) * sa;   this.put(glow, bx, h.cy, W * 2.4, h.pitch * 1.8);     // renkli yatay parlama
-        if (!this.fast){ g.globalAlpha = I * .05 * B * gain * area; g.fillStyle = col; g.fillRect(0, 0, W, H); }
-        if (k > .05){ g.globalAlpha = k * .5 * B; this.put(core, bx, h.cy, h.pitch * 2.4); }          // flaş anı patlaması
+        g.globalAlpha = Math.min(1, I * .7 * B * gain); this.put(glow, bx, h.cy, h.pitch * 9, h.pitch * 6);
+        if (k > .05){ g.globalAlpha = k * .5 * B; this.put(core, bx, h.cy, h.pitch * 2.4); }      // flaş anı patlaması
+      }
+      // Ekran boyu efektler (ortam sisi, çevreye taşan ışık, yatay parlama) bölme bölme değil,
+      // renk başına TEK seferde çizilir → çok bölmeli temalarda çizim sayısı büyük ölçüde azalır
+      const sa = Math.sqrt(area);
+      const f = acc.get('f' + col) || acc.set('f' + col, { full:true, col, haze:0, spill:0, x:0, y:0 }).get('f' + col);
+      if (!this.fast) f.haze += I * .06 * gain * area + (k > .02 ? k * .1 * area : 0) + (B > 0 ? I * .05 * B * gain * area : 0);
+      const sp = I * .45 * gain * area + (B > 0 ? I * .4 * B * gain * area : 0);
+      f.spill += sp; f.x += bx * sp; f.y += h.cy * sp;
+      const rk = 'r' + col + Math.round(h.cy) + '|' + Math.round(h.pitch);
+      const r = acc.get(rk) || acc.set(rk, { full:false, col, cy:h.cy, pitch:h.pitch, core:0, glow:0, x:0, w:0 }).get(rk);
+      const sc = Math.min(1, I * .5 + k * .4) * sa, sg = (I * .3 + k * .2 + (B > 0 ? Math.min(1, I * .15 * B) : 0)) * sa;
+      r.core += sc; r.glow += sg; r.x += bx * (sc + sg); r.w += sc + sg;
+    });
+    acc.forEach(a => {
+      if (a.full){
+        if (a.haze > .002){ g.globalAlpha = Math.min(1, a.haze); g.fillStyle = a.col; g.fillRect(0, 0, W, H); }          // ortam sisi
+        if (a.spill > .002){ g.globalAlpha = Math.min(1, a.spill); this.put(sprite('glow', a.col), a.x / a.spill, a.y / a.spill, diag * 1.3); }
+      } else {                                                                                                          // yatay lens parlaması
+        const cx = a.w > 0 ? a.x / a.w : W / 2;
+        if (a.core > .002){ g.globalAlpha = Math.min(1, a.core); this.put(sprite('core', a.col), cx, a.cy, W * 1.9, a.pitch * .35); }
+        if (a.glow > .002){ g.globalAlpha = Math.min(1, a.glow); this.put(sprite('glow', a.col), cx, a.cy, W * 2.4, a.pitch * 1.5); }
       }
     });
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -855,8 +966,9 @@ const SYNTH = {
    ===================================================================== */
 const SOUNDS = { wail:'Wail', yelp:'Yelp', phaser:'Phaser', hilo:'Hi-Lo', beep:'Uyarı Bip', party:'Parti' };
 const SOUND_SUB = { wail:'Yavaş yükselen', yelp:'Hızlı', phaser:'Çok hızlı', hilo:'İki tonlu', beep:'İkaz bipi', party:'Ritim' };
+const SR = 48000;    // seslerin hesaplandığı örnekleme hızı (gerekirse tarayıcı dönüştürür)
 const Sound = {
-  ctx:null, master:null, siren:null, voice:null, horn:null, bufs:{},
+  ctx:null, master:null, siren:null, voice:null, horn:null, cur:null, bufs:{}, raws:{},
   on:false, volume:store.get('volume', 70) / 100,
   init(){
     if (this.ctx) return true;
@@ -880,10 +992,12 @@ const Sound = {
     return true;
   },
   resume(){ if (this.init() && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); },
+  // ham ses verisi: ses sistemi açılmadan da (boş zamanda) önceden hesaplanabilir → ilk basışta gecikme olmaz
+  raw(type){ return this.raws[type] || (this.raws[type] = SYNTH[type](SR)); },
   buffer(type){
     if (this.bufs[type]) return this.bufs[type];
-    const sr = this.ctx.sampleRate, data = SYNTH[type](sr);
-    const b = this.ctx.createBuffer(1, data.length, sr); b.copyToChannel ? b.copyToChannel(data, 0) : b.getChannelData(0).set(data);
+    const data = this.raw(type);
+    const b = this.ctx.createBuffer(1, data.length, SR); b.copyToChannel ? b.copyToChannel(data, 0) : b.getChannelData(0).set(data);
     return this.bufs[type] = b;
   },
   loop(type, level, fadeIn){
@@ -901,14 +1015,16 @@ const Sound = {
     v.src.stop(t + sec + .02);
   },
   play(type){
-    this.resume(); if (!this.ctx) return;
+    this.resume(); if (!this.ctx){ toast('Bu tarayıcı ses çalamıyor'); return false; }
     this.release(this.voice, .06);
-    this.voice = this.loop(type, type === 'party' ? .9 : .32, .05);
+    this.voice = this.loop(type, type === 'party' ? .9 : .32, .05); this.cur = type;
+    return true;
   },
-  stop(){ if (this.ctx) this.release(this.voice, .08); this.voice = null; },
+  stop(){ if (this.ctx) this.release(this.voice, .08); this.voice = null; this.cur = null; },
   // KORNA: basılı tutulduğu sürece; siren çalıyorsa korna boyunca kısılır (gerçek siren kutuları gibi)
   hornStart(){
-    this.resume(); if (!this.ctx || this.horn) return;
+    this.resume(); if (!this.ctx){ toast('Bu tarayıcı ses çalamıyor'); return; }
+    if (this.horn) return;
     this.horn = this.loop('horn', .42, .012);
     if (this.voice){ const t = this.ctx.currentTime; this.voice.g.gain.setTargetAtTime(0, t, .02); }
   },
@@ -960,14 +1076,20 @@ $('btnRotate').addEventListener('click', () => {
 });
 
 let toastT;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1600); }
-function confirmFast(){
+function toast(msg, ms = 1600){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+// Genel onay penceresi (hızlı mod, ayarları sıfırla …)
+function confirmBox({ title, text, ok, danger = false, ic = 'zap' }){
+  $('modalIcon').innerHTML = icon(ic); $('modalTitle').textContent = title; $('modalText').textContent = text;
+  $('modalYes').textContent = ok; $('modalYes').classList.toggle('danger', danger);
   return new Promise(res => {
     const m = $('modal'); m.classList.remove('hidden');
     const done = v => { m.classList.add('hidden'); $('modalYes').onclick = $('modalNo').onclick = null; res(v); };
     $('modalYes').onclick = () => done(true); $('modalNo').onclick = () => done(false);
   });
 }
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modalNo').click(); });   // dışına dokununca vazgeç
+const confirmFast = () => confirmBox({ title:'Hızlı mod', ok:'Anladım, aç',
+  text:"Hızlı mod, gerçek tepe lambaları gibi saniyede 3'ten fazla (en fazla 12) flaş üretir. Bu hız, ışığa duyarlı epilepsisi olan kişilerde nöbet tetikleyebilir. Çevrenizde böyle biri varsa açmayın. Rahatsızlık hissederseniz hemen kapatın." });
 
 /* =====================================================================
    UYGULAMA DURUMU
@@ -996,15 +1118,23 @@ let last = performance.now();
   requestAnimationFrame(loop);
 })(last);
 
+/* ---------- Küçük yardımcılar ---------- */
+const SITE_URL = 'https://ogzrmzn.github.io/cakar/';
+const buzz = (ms = 10) => { try{ navigator.vibrate && navigator.vibrate(ms); }catch{} };        // hafif titreşim (Android)
+const idle = (f, d = 0) => window.requestIdleCallback ? requestIdleCallback(f, { timeout:1500 + d }) : setTimeout(f, 250 + d);
+
 /* ---------- Ana ekran: tema kartları ---------- */
 THEMES.forEach(t => {
-  const b = document.createElement('button'); b.className = 'theme';
+  const b = document.createElement('button'); b.className = 'theme'; b.dataset.id = t.id;
   const phase = i => t.order ? ' q' + t.order.findIndex(g => g.includes(i)) : '';
   const bar = t.modules.map((md, i) => `<i class="${['R','CL'].includes(md.g) && !t.order ? 'd' : ''}${phase(i)}" style="--c:${t.random ? '#c040ff' : COLORS[md.c]}"></i>`).join('');
-  b.innerHTML = `<div class="bar${t.random ? ' rnd' : ''}">${bar}</div><b>${t.name}</b><small>${t.desc}</small>`;
+  b.innerHTML = `<div class="bar${t.random ? ' rnd' : ''}">${bar}</div><span class="last">SON KULLANILAN</span><b>${t.name}</b><small>${t.desc}</small>`;
   b.addEventListener('click', () => openTheme(t));
   $('themes').appendChild(b);
 });
+// En son açılan tema kartında küçük bir rozet gösterilir
+function markLast(){ const id = store.get('lastTheme'); document.querySelectorAll('.theme').forEach(b => b.classList.toggle('is-last', b.dataset.id === id)); }
+markLast();
 
 /* ---------- Canlı ekran kontrolleri ---------- */
 function chipList(el, items, onPick){
@@ -1029,10 +1159,13 @@ function buildPatternTiles(t){
     engine.setPattern(k); engine.mult = mult(); refresh();
   });
 }
+// Ses kartına dokununca o ses hemen çalmaya başlar (siren açılır)
 tileList($('sounds'), Object.entries(SOUNDS).map(([k, name]) => ({ k, name, sub:SOUND_SUB[k] })), k => {
-  cfg.sound = k; save(); if (Sound.on) Sound.play(k); refresh(); });
+  cfg.sound = k; save(); startSiren(k); refresh(); });
 $('sheetClose').addEventListener('click', () => { $('sheet').classList.add('closed'); refresh(); });
 chipList($('views'), { led:'LED Panel', wash:'Işık Paneli' }, k => { cfg.view = k; save(); renderer.configure(theme, k, fast); refresh(); });
+chipList($('power'), Object.fromEntries(Object.entries(POWER).map(([k, p]) => [k, p.name])), k => {
+  cfg.power = k; save(); renderer.boost = POWER[k].v; refresh(); });
 
 $('rate').min = MIN_RATE; $('rate').step = .1;
 $('rate').addEventListener('input', e => setRate(+e.target.value));
@@ -1057,12 +1190,12 @@ $('fastSwitch').addEventListener('click', async () => {
 
 function save(){ store.set('theme:' + theme.id, cfg); }
 function refresh(){
-  mark($('patterns'), cfg.pattern); mark($('sounds'), cfg.sound); mark($('views'), cfg.view);
+  mark($('patterns'), cfg.pattern); mark($('sounds'), cfg.sound); mark($('views'), cfg.view); mark($('power'), cfg.power);
   const r = $('rate'), max = maxRate();
   r.max = max; r.value = cfg.rate; r.style.setProperty('--p', ((cfg.rate - MIN_RATE) / (max - MIN_RATE) * 100) + '%');
   $('rateNum').textContent = cfg.rate.toFixed(1).replace('.', ',');
   $('rateUnit').textContent = cfg.rate >= max ? 'flaş / sn · maks' : 'flaş / sn';
-  $('fastSub').textContent = fast ? 'Açık · 12 flaş/sn\'ye kadar' : 'Kapalı · en fazla 3 flaş/sn (güvenli)';
+  $('fastSub').textContent = fast ? "Açık · 12 flaş/sn'ye kadar" : 'Kapalı · en fazla 3 flaş/sn (güvenli)';
   $('ratePresets').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === 'max' ? cfg.rate >= max : +b.dataset.k === cfg.rate && cfg.rate < max));
   $('volume').style.setProperty('--p', $('volume').value + '%'); $('volVal').textContent = $('volume').value + '%';
   $('fastSwitch').classList.toggle('on', fast); $('fastBadge').classList.toggle('on', fast);
@@ -1073,25 +1206,48 @@ function refresh(){
   $('btnSheet').classList.toggle('on', open); $('hud').classList.toggle('sheet-open', open);
 }
 
-function openTheme(t){
-  theme = t;
-  cfg = Object.assign({ pattern:t.pattern, rate:2, sound:t.sound, view:'led' }, store.get('theme:' + t.id, {}));
+/* ---------- Siren ---------- */
+function startSiren(k){
+  Sound.on = Sound.play(k || cfg.sound);
+  if (Sound.on && Sound.volume === 0) toast("Ses seviyesi 0 — Ayarlar'dan açın", 2600);
+}
+function toggleSiren(){
+  if (Sound.on){ Sound.on = false; Sound.stop(); } else startSiren();
+  buzz(); refresh();
+}
+
+/* ---------- Tema aç / değiştir / kapat ---------- */
+// switching: canlı ekrandayken başka temaya geçiş (tam ekran, geçmiş kaydı ve kontroller olduğu gibi kalır)
+function openTheme(t, switching){
+  theme = t; store.set('lastTheme', t.id);
+  cfg = Object.assign({ pattern:t.pattern, rate:2, sound:t.sound, view:'led', power:t.power || 'normal' }, store.get('theme:' + t.id, {}));
   if (!PATTERNS[cfg.pattern] || (PATTERNS[cfg.pattern].only && !t.order)) cfg.pattern = t.pattern;
-  buildPatternTiles(t);
   if (!SOUNDS[cfg.sound]) cfg.sound = t.sound;
+  if (!POWER[cfg.power]) cfg.power = t.power || 'normal';
+  buildPatternTiles(t);
   cfg.rate = clampRate(+cfg.rate || 2);
   $('liveName').textContent = t.name;
   const [c1, c2] = t.random ? ['#c040ff', '#00d0ff'] : [COLORS[t.modules[0].c], COLORS[t.modules[t.modules.length - 1].c]];
   $('live').style.setProperty('--c1', c1); $('live').style.setProperty('--c2', c2);
   buildPresets();
-  showScreen('live'); live = true;
-  renderer.configure(t, cfg.view, fast);
+  renderer.configure(t, cfg.view, fast); renderer.boost = POWER[cfg.power].v;
+  if (!switching){
+    showScreen('live'); live = true;
+    wantFs = true; enterFullscreen(); Wake.on();
+    if (orient) applyOrientation(ORIENTS[orient][0], true);
+    try{ history.pushState({ live:true }, ''); }catch{}
+    showHud();
+  }
   engine.start(t, cfg.pattern, mult(), fast);
-  wantFs = true; enterFullscreen(); Wake.on();
-  if (orient) applyOrientation(ORIENTS[orient][0], true);
-  if (Sound.on) Sound.play(cfg.sound);
-  try{ history.pushState({ live:true }, ''); }catch{}
-  showHud(true); refresh();
+  if (Sound.on && Sound.cur !== cfg.sound) Sound.play(cfg.sound);
+  // siren ve korna seslerini boş zamanda hazırla → ilk basışta bekleme olmaz
+  [cfg.sound, 'horn'].forEach((k, i) => idle(() => Sound.raw(k), i * 400));
+  refresh();
+}
+function switchTheme(dir){
+  if (!live) return;
+  const i = THEMES.indexOf(theme), t = THEMES[(i + dir + THEMES.length) % THEMES.length];
+  openTheme(t, true); toast(t.name); buzz();
 }
 function closeTheme(){
   if (!live) return;
@@ -1099,26 +1255,51 @@ function closeTheme(){
   engine.stop(); Sound.stop(); Sound.hornStop(); Wake.off(); exitFullscreen();
   if (orient) applyOrientation('auto', true);
   $('sheet').classList.add('closed'); clearTimeout(hideT);
-  showScreen('home');
+  showScreen('home'); markLast();
 }
-window.addEventListener('popstate', () => { if (live) closeTheme(); });
-$('btnClose').addEventListener('click', () => history.state && history.state.live ? history.back() : closeTheme());
+// Geri tuşu: önce yardım ekranını / ayarlar panelini kapatır, sonra ana ekrana döner
+window.addEventListener('popstate', () => {
+  if ($('intro').classList.contains('info-mode')){ closeInfo(); return; }
+  if (!live) return;
+  if (sheetOpen()){ $('sheet').classList.add('closed'); refresh(); try{ history.pushState({ live:true }, ''); }catch{} return; }
+  closeTheme();
+});
+$('btnClose').addEventListener('click', () => { $('sheet').classList.add('closed'); history.state && history.state.live ? history.back() : closeTheme(); });
+$('prevTheme').addEventListener('click', e => { e.stopPropagation(); switchTheme(-1); });
+$('nextTheme').addEventListener('click', e => { e.stopPropagation(); switchTheme(1); });
 $('btnFs').addEventListener('click', e => { e.stopPropagation();
   if (fsEl()){ wantFs = false; exitFullscreen(); } else { wantFs = true; enterFullscreen(); } });
 // canlı ekrandaki her dokunuş (kullanıcı hareketi) gerekirse tam ekranı geri getirir
 $('live').addEventListener('click', ensureFs, true);
 $('btnSheet').addEventListener('click', () => { ensureFs(); $('sheet').classList.toggle('closed'); refresh(); });
-$('btnSiren').addEventListener('click', () => { Sound.on = !Sound.on; Sound.on ? Sound.play(cfg.sound) : Sound.stop(); refresh(); });
+$('btnSiren').addEventListener('click', toggleSiren);
 
-/* ---------- Kontroller: dokununca göster, 3 sn sonra gizle ---------- */
+/* ---------- Kontroller: dokununca göster, 3 sn sonra gizle; sağa-sola kaydırınca tema değişir ---------- */
 let hideT = null, hornHeld = false;
 function showHud(){ $('hud').classList.remove('hidden'); $('live').classList.remove('nocursor'); armHide(); }
-function hideHud(){ $('hud').classList.add('hidden'); $('live').classList.add('nocursor'); $('sheet').classList.add('closed'); refresh(); }
+function hideHud(){
+  $('hud').classList.add('hidden'); $('live').classList.add('nocursor'); $('sheet').classList.add('closed'); refresh();
+  if (!store.get('hintShown')){ store.set('hintShown', 1);                     // ilk kullanımda bir kez ipucu
+    toast('İpucu: kontroller için ekrana dokunun · tema için sağa-sola kaydırın', 4200); }
+}
 const sheetOpen = () => !$('sheet').classList.contains('closed');
 function armHide(){ clearTimeout(hideT);
   hideT = setTimeout(() => hornHeld || sheetOpen() || !$('modal').classList.contains('hidden') ? armHide() : hideHud(), 3000); }
+
+let swipe = null, swiped = false;
+$('cv').addEventListener('pointerdown', e => { swipe = { x:e.clientX, y:e.clientY, t:performance.now() }; });
+$('cv').addEventListener('pointercancel', () => { swipe = null; });
+$('cv').addEventListener('pointerup', e => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, dt = performance.now() - swipe.t; swipe = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 1500){
+    swiped = true; setTimeout(() => { swiped = false; }, 350);
+    switchTheme(dx < 0 ? 1 : -1);
+  }
+});
 // Işıklara dokunma: panel açıksa yalnızca paneli kapat (aynı ekranda kalınır), değilse kontrolleri göster/gizle
 $('cv').addEventListener('click', () => {
+  if (swiped){ swiped = false; return; }
   if (sheetOpen()){ $('sheet').classList.add('closed'); refresh(); armHide(); return; }
   if ($('hud').classList.contains('hidden')) showHud(); else { clearTimeout(hideT); hideHud(); }
 });
@@ -1126,15 +1307,97 @@ $('cv').addEventListener('click', () => {
 
 /* ---------- Korna: basılı tut ---------- */
 const horn = $('btnHorn');
-horn.addEventListener('pointerdown', e => { e.preventDefault(); hornHeld = true; horn.classList.add('held');
-  try{ horn.setPointerCapture(e.pointerId); }catch{} Sound.hornStart(); });
-['pointerup','pointercancel','lostpointercapture'].forEach(ev => horn.addEventListener(ev, () => {
-  if (!hornHeld) return; hornHeld = false; horn.classList.remove('held'); Sound.hornStop(); armHide(); }));
+function hornDown(){ if (hornHeld) return; hornHeld = true; horn.classList.add('held'); Sound.hornStart(); buzz(18); }
+function hornUp(){ if (!hornHeld) return; hornHeld = false; horn.classList.remove('held'); Sound.hornStop(); armHide(); }
+horn.addEventListener('pointerdown', e => { e.preventDefault(); try{ horn.setPointerCapture(e.pointerId); }catch{} hornDown(); });
+['pointerup','pointercancel','lostpointercapture'].forEach(ev => horn.addEventListener(ev, hornUp));
 document.addEventListener('contextmenu', e => e.preventDefault());
 
-/* ---------- Açılış ---------- */
-$('btnOk').addEventListener('click', () => { Sound.resume(); showScreen('home'); });
-$('btnInfo').addEventListener('click', () => showScreen('intro'));
+/* ---------- Klavye kısayolları (bilgisayarda) ---------- */
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if (!$('modal').classList.contains('hidden')){ if (k === 'Escape') $('modalNo').click(); return; }
+  if ($('intro').classList.contains('info-mode') && $('intro').classList.contains('active')){ if (k === 'Escape') $('btnOk').click(); return; }
+  if (!live || e.ctrlKey || e.metaKey || e.altKey) return;
+  const inInput = e.target && e.target.tagName === 'INPUT';
+  if (k === ' '){
+    e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (!e.repeat) toggleSiren();
+  }
+  else if (k === 'h' || k === 'H'){ if (!e.repeat) hornDown(); }
+  else if (k === 'ArrowRight' && !inInput) switchTheme(1);
+  else if (k === 'ArrowLeft' && !inInput) switchTheme(-1);
+  else if ((k === 'ArrowUp' || k === 'ArrowDown') && !inInput){
+    e.preventDefault(); setRate(cfg.rate + (k === 'ArrowUp' ? 1 : -1) * (fast ? 1 : .2));
+    toast('Hız: ' + cfg.rate.toFixed(1).replace('.', ',') + ' flaş/sn');
+  }
+  else if (k >= '1' && k <= '9'){
+    const b = $('patterns').querySelectorAll('button')[+k - 1];
+    if (b){ b.click(); toast('Desen: ' + PATTERNS[b.dataset.k].name); }
+  }
+  else if (k === 's' || k === 'S'){ showHud(); $('btnSheet').click(); }
+  else if (k === 'f' || k === 'F') $('btnFs').click();
+  else if (k === 'Escape'){ if (sheetOpen()){ $('sheet').classList.add('closed'); refresh(); } else $('btnClose').click(); }
+});
+document.addEventListener('keyup', e => {
+  if (e.key === 'h' || e.key === 'H') hornUp();
+  if (e.key === ' ' && live) e.preventDefault();              // odaklı butonun boşlukla ikinci kez tıklanmasını engelle
+});
+
+/* ---------- Açılış uyarısı ve yardım ---------- */
+// Uyarı yalnızca ilk açılışta gösterilir; sonra (i) butonuyla "Yardım" olarak açılır
+function openInfo(){
+  $('intro').classList.add('info-mode'); $('btnOk').textContent = 'Kapat';
+  showScreen('intro'); $('intro').scrollTop = 0;
+  try{ history.pushState({ info:true }, ''); }catch{}
+}
+function closeInfo(){ $('intro').classList.remove('info-mode'); $('btnOk').textContent = 'Anladım'; showScreen('home'); markLast(); }
+$('btnOk').addEventListener('click', () => {
+  if ($('intro').classList.contains('info-mode')){ history.state && history.state.info ? history.back() : closeInfo(); return; }
+  store.set('accepted', 1); showScreen('home');
+});
+$('btnInfo').addEventListener('click', openInfo);
+
+// Ana ekrana ekle (Android Chrome vb. destekliyorsa tek dokunuşla)
+let installEvt = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true ||
+  (matchMedia('(display-mode: fullscreen)').matches && !fsEl());
+function updateInstall(){
+  const can = !IN_APP && !standalone();
+  $('btnInstall').hidden = !(can && installEvt);
+  $('btnInstall2').hidden = !can;
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; updateInstall(); toast('Ana ekrana eklendi'); });
+async function installApp(){
+  if (!installEvt){ toast('Tarayıcı menüsünden “Ana ekrana ekle”yi seçin', 3200); return; }
+  installEvt.prompt(); try{ await installEvt.userChoice; }catch{}
+  installEvt = null; updateInstall();
+}
+$('btnInstall').addEventListener('click', installApp);
+$('btnInstall2').addEventListener('click', installApp);
+
+// Paylaş: telefonda paylaşım menüsü, bilgisayarda bağlantıyı kopyalar
+async function shareApp(){
+  try{
+    if (navigator.share){ await navigator.share({ title:'Çakar & Siren', text:'Film, video ve eğlence için çakar ışığı ve siren', url:SITE_URL }); return; }
+    await navigator.clipboard.writeText(SITE_URL); toast('Bağlantı kopyalandı');
+  }catch(err){ if (!err || err.name !== 'AbortError') toast(SITE_URL, 4000); }
+}
+$('btnShare').addEventListener('click', shareApp);
+
+// Ayarları sıfırla (onaylı)
+async function resetAll(){
+  const ok = await confirmBox({ title:'Ayarları sıfırla', ok:'Sıfırla', danger:true, ic:'reset',
+    text:'Tüm temaların desen, hız, siren sesi ve ışık gücü ayarları ile ses seviyesi ilk haline döner.' });
+  if (!ok) return;
+  try{ Object.keys(localStorage).filter(k => k.startsWith('cakar2:') && k !== 'cakar2:accepted').forEach(k => localStorage.removeItem(k)); }catch{}
+  Sound.setVolume(.7); $('volume').value = 70; markLast(); toast('Ayarlar sıfırlandı');
+}
+$('btnReset').addEventListener('click', resetAll);
+
+if (store.get('accepted')) showScreen('home');          // uyarı daha önce onaylandıysa doğrudan ana ekran
+updateInstall();
 
 /* ---------- Arka plana geçince duraklat ---------- */
 document.addEventListener('visibilitychange', () => {

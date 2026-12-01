@@ -12,18 +12,33 @@ içinde taşıyan bir Android uygulaması.
 |---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest`, ikonlar | Web sürümü (tek dosya + çevrimdışı çalışma) |
 | `android/` | Android projesi (WebView kabuğu, `assets/www/index.html`) |
-| `dist/cakar-siren-1.2.aab` | Play Console'a yüklenecek paket (yükleme anahtarıyla imzalı) |
-| `dist/cakar-siren-1.2-test.apk` | Telefona doğrudan kurup denemek için |
+| `dist/cakar-siren-1.2.aab` | Play Console paketi, sürüm 1.2 (sonraki web değişikliklerini içermez; yüklemeden önce yeniden derlenmeli) |
+| `dist/cakar-siren-1.2-test.apk` | Sürüm 1.2 test paketi |
 | `play-store/` | Mağaza görselleri (ikon, tanıtım görseli, ekran görüntüleri) |
 
 ## Telefonda hızlı test
 
 - **Android uygulaması:** `dist/cakar-siren-1.2-test.apk` dosyasını telefona indirip kurun
   ("bilinmeyen kaynaklara izin ver" gerekir).
-- **Tarayıcıda:** Depo ayarlarından *Settings → Pages → Branch: main / (root)* açılırsa
-  `https://ogzrmzn.github.io/cakar/` adresinden açılır, ana ekrana eklenebilir.
+- **Tarayıcıda:** https://ogzrmzn.github.io/cakar/ (`gh-pages` dalından yayınlanır). Yardım ekranındaki
+  **Ana ekrana ekle** ile uygulama gibi kurulabilir.
 
-## Son eklenenler
+## Sürüm 1.3
+
+- **Uyarı yalnızca ilk açılışta:** Sonraki açılışlarda doğrudan ana ekran açılır. Uyarılar ve kullanım ipuçları
+  ana ekrandaki **(i) Yardım** ekranında: nasıl kullanılır, klavye kısayolları, **Ana ekrana ekle**, **Paylaş**,
+  **Ayarları sıfırla**.
+- **Canlı ekrandan çıkmadan tema değiştir:** başlıktaki ‹ › okları veya ışıklara sağa-sola kaydırma.
+- **Işık gücü** (Ayarlar → Görünüm): her temada *Normal · Güçlü · Çok güçlü*. 12 LED Çakar varsayılan olarak *Çok güçlü*.
+- **Ses kartına dokununca** o ses hemen çalar; siren çalarken butonda yumuşak bir halka döner.
+- **Geri tuşu** önce ayarlar panelini / yardım ekranını kapatır, sonra ana ekrana döner.
+- **Son kullanılan tema** ana ekranda rozetle işaretlenir.
+- **Klavye kısayolları** (bilgisayarda): Boşluk siren · H korna · ← → tema · ↑ ↓ hız · 1–7 desen · S ayarlar · F tam ekran · Esc geri.
+- İlk kullanımda bir kez ipucu; Android'de butonlarda hafif titreşim.
+- Siren ve korna sesleri boş zamanda önceden hazırlanır (ilk basışta bekleme olmaz); ses desteklenmiyorsa uyarı verilir.
+- **Daha akıcı çizim:** ekran boyu ışık efektleri renk başına tek seferde çizilir (çok bölmeli temalarda belirgin hız artışı).
+
+## Önceki eklemeler
 
 - **12 LED Çakar teması:** Tek sıra 12 LED (solda 6 kırmızı, sağda 6 mavi), diğer temalarla aynı görünüm.
   Kendi **Orijinal** deseni: kırmızı 1–3 + mavi 7–9 birlikte 3 kez çakar → kırmızı 4–6 + mavi 10–12 birlikte 3 kez çakar.
