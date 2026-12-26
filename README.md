@@ -12,18 +12,21 @@ içinde taşıyan bir Android uygulaması.
 |---|---|
 | `index.html`, `sw.js`, `manifest.webmanifest`, ikonlar | Web sürümü (tek dosya + çevrimdışı çalışma) |
 | `android/` | Android projesi (WebView kabuğu, `assets/www/index.html`) |
-| `dist/cakar-siren-1.2.aab` | Play Console paketi, sürüm 1.2 (sonraki web değişikliklerini içermez; yüklemeden önce yeniden derlenmeli) |
-| `dist/cakar-siren-1.2-test.apk` | Sürüm 1.2 test paketi |
+| `dist/cakar-siren-1.3-test.apk` | Sürüm 1.3 test paketi (geçici test anahtarıyla imzalı; Play'e yüklenmez) |
+| `dist/cakar-siren-1.2.aab`, `dist/cakar-siren-1.2-test.apk` | Eski sürüm 1.2 paketleri (yükleme anahtarıyla imzalı) |
 | `play-store/` | Mağaza görselleri (ikon, tanıtım görseli, ekran görüntüleri) |
 
 ## Telefonda hızlı test
 
-- **Android uygulaması:** `dist/cakar-siren-1.2-test.apk` dosyasını telefona indirip kurun
-  ("bilinmeyen kaynaklara izin ver" gerekir).
+- **Android uygulaması:** `dist/cakar-siren-1.3-test.apk` dosyasını telefona indirip kurun
+  ("bilinmeyen kaynaklara izin ver" gerekir). Farklı anahtarla imzalandığı için telefonda 1.2 test sürümü
+  kuruluysa önce onu kaldırın.
 - **Tarayıcıda:** https://ogzrmzn.github.io/cakar/ (`gh-pages` dalından yayınlanır). Yardım ekranındaki
   **Ana ekrana ekle** ile uygulama gibi kurulabilir.
 
 ## Sürüm 1.3
+
+`versionCode` 4, `versionName` "1.3". Play Console'a yüklenecek imzalı `.aab` yükleme anahtarıyla derlenmelidir (aşağıdaki derleme adımları).
 
 - **Uyarı yalnızca ilk açılışta:** Sonraki açılışlarda doğrudan ana ekran açılır. Uyarılar ve kullanım ipuçları
   ana ekrandaki **(i) Yardım** ekranında: nasıl kullanılır, klavye kısayolları, **Ana ekrana ekle**, **Paylaş**,
