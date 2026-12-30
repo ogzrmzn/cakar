@@ -5,8 +5,8 @@
  *    İnternet yoksa önbellekteki son kopya açılır (uygulama çevrimdışı da çalışır).
  *  - İkonlar ve diğer dosyalar önbellekten hızlıca verilir, arka planda yenilenir.
  */
-const CACHE = 'cakar-sim-v6';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE = 'cakar-sim-v7';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

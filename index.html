@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Çakar Sim">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Çakar &amp; Siren Simülatörü</title>
 
@@ -271,7 +271,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 <section id="intro" class="screen active">
   <div class="intro">
     <div class="intro-head">
-      <img src="icon.svg" alt="">
+      <img src="icon-192.png" alt="">
       <h1>Çakar &amp; Siren</h1>
       <p>Film, video ve eğlence için ışık ve siren efektleri</p>
     </div>
@@ -532,25 +532,43 @@ function rrect(g, x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); g.beginPath(); 
    ===================================================================== */
 const cache = new Map();
 function cached(key, make){ let c = cache.get(key); if (!c){ if (cache.size > 120) cache.clear(); c = make(); cache.set(key, c); } return c; }
+// Toplanan ışık katmanları için "derin" renk: baskın kanalın çok altındaki kanallar kısılır.
+// Böylece katmanlar üst üste binince renk beyaza / açık turkuaza kaymaz (beyaz ve turuncu gibi renkler değişmez).
+const deepC = {};
+const deep = c => deepC[c] ?? (deepC[c] = (() => { const x = hexRgb(c), m = Math.max(...x);
+  return '#' + x.map(v => Math.round(v < m * .45 ? v * .08 : v).toString(16).padStart(2, '0')).join(''); })());
 function sprite(kind, color){
   return cached(kind + color, () => {
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
-    const g = c.getContext('2d'), [r, gg, b] = hexRgb(color), rgba = a => `rgba(${r},${gg},${b},${a})`;
-    if (kind === 'star'){                 // kamera merceğinin yıldız ışınları
+    const lc = deep(color);
+    const g = c.getContext('2d'), [r, gg, b] = hexRgb(lc), rgba = a => `rgba(${r},${gg},${b},${a})`;
+    if (kind === 'star'){                 // kamera merceğinin yıldız ışınları (merkez beyaz değil, rengin açık tonu)
+      const [sr, sg, sb] = hexRgb(mix(lc, '#ffffff', .15));
       [[0,.03,1],[Math.PI/2,.03,1],[Math.PI/4,.018,.6],[-Math.PI/4,.018,.6]].forEach(([a, th, len]) => {
         g.save(); g.translate(S/2, S/2); g.rotate(a); g.scale(1, th);
         const rg = g.createRadialGradient(0, 0, 0, 0, 0, S/2 * len);
-        rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.25, rgba(.8)); rg.addColorStop(1, rgba(0));
+        rg.addColorStop(0, `rgba(${sr},${sg},${sb},1)`); rg.addColorStop(.25, rgba(.8)); rg.addColorStop(1, rgba(0));
         g.fillStyle = rg; g.beginPath(); g.arc(0, 0, S/2 * len, 0, Math.PI * 2); g.fill(); g.restore();
       });
       return c;
     }
     const grd = g.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2);
     if (kind === 'glow'){ grd.addColorStop(0, rgba(1)); grd.addColorStop(.1, rgba(.7)); grd.addColorStop(.3, rgba(.26)); grd.addColorStop(.6, rgba(.07)); grd.addColorStop(1, rgba(0)); }
-    else { const [wr, wg, wb] = hexRgb(mix(color, '#ffffff', .55));
-      grd.addColorStop(0, '#fff'); grd.addColorStop(.16, 'rgba(255,255,255,.95)'); grd.addColorStop(.32, `rgba(${wr},${wg},${wb},.85)`);
-      grd.addColorStop(.6, rgba(.35)); grd.addColorStop(1, rgba(0)); }
+    else { const [wr, wg, wb] = hexRgb(mix(lc, '#ffffff', .12));   // çekirdek: merkez beyaz değil, LED'in kendi rengi
+      grd.addColorStop(0, `rgba(${wr},${wg},${wb},1)`); grd.addColorStop(.25, rgba(1));
+      grd.addColorStop(.55, rgba(.45)); grd.addColorStop(1, rgba(0)); }
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
+    return c;
+  });
+}
+// Yanan LED'in camı: doygun renkle dolu yuvarlak kare (ortası rengin açık tonu, beyaz değil)
+function lensSprite(color, round){
+  return cached('lens' + color + (round ? 'o' : ''), () => {
+    const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), rg = g.createRadialGradient(S/2, S/2, 0, S/2, S/2, S * .62);
+    rg.addColorStop(0, mix(color, '#ffffff', .3)); rg.addColorStop(.3, mix(color, '#ffffff', .08));
+    rg.addColorStop(.8, color); rg.addColorStop(1, mix(color, '#000000', .2));
+    g.fillStyle = rg; rrect(g, 2, 2, S - 4, S - 4, round ? S / 2 : S * .2); g.fill();
     return c;
   });
 }
@@ -771,6 +789,7 @@ class LightRenderer {
     g.drawImage(this.layer, 0, 0);
     g.globalCompositeOperation = 'lighter';
     const acc = new Map();                                       // renk başına birleştirilen ekran boyu efektler
+    const lit = [];                                              // yanan LED'ler (camları en son, renkli çizilir)
     mods.forEach((x, i) => {
       if (x.I < .004) return;
       const h = this.heads[i], col = x.color, gain = gainOf(col), sw = x.sweep;
@@ -798,10 +817,11 @@ class LightRenderer {
         const b = (sw == null || h.multi) ? I : I * Math.exp(-Math.pow(p.sx - sw * 1.4, 2) * 1.1);
         if (b < .01) return;
         g.globalAlpha = b; g.drawImage(pod, p.x - ps / 2, p.y - ps / 2);
+        lit.push(col, p.x, p.y, h.pods.length > 1 ? -p.r : h.pitch, b);   // tek LED'li bölme: kare cam; çok LED'li: yuvarlak reflektör
         if (k > .05){ g.globalAlpha = b * k * .6; this.put(sprite('star', col), p.x, p.y, p.r * 7); }
       });
       const [lx, ly, lw, lh] = h.lens;
-      g.globalAlpha = I * .3 * gain; g.fillStyle = col; rrect(g, lx, ly, lw, lh, h.R * .7); g.fill();
+      g.globalAlpha = I * .3 * gain; g.fillStyle = deep(col); rrect(g, lx, ly, lw, lh, h.R * .7); g.fill();
       const bx = h.cx + (!h.multi && sw != null ? sw * h.w * .35 : 0);
       g.globalAlpha = I * .8 * gain; this.put(glow, bx, h.cy, Math.max(h.w, h.h) * 1.6);          // bölme parlaması
       if (k > .02 && !this.fast){ g.globalAlpha = k * .4; this.put(core, bx, h.cy, Math.min(h.w, h.h) * .9); }
@@ -832,7 +852,7 @@ class LightRenderer {
     });
     acc.forEach(a => {
       if (a.full){
-        if (a.haze > .002){ g.globalAlpha = Math.min(1, a.haze); g.fillStyle = a.col; g.fillRect(0, 0, W, H); }          // ortam sisi
+        if (a.haze > .002){ g.globalAlpha = Math.min(1, a.haze); g.fillStyle = deep(a.col); g.fillRect(0, 0, W, H); }          // ortam sisi
         if (a.spill > .002){ g.globalAlpha = Math.min(1, a.spill); this.put(sprite('glow', a.col), a.x / a.spill, a.y / a.spill, diag * 1.3); }
       } else {                                                                                                          // yatay lens parlaması
         const cx = a.w > 0 ? a.x / a.w : W / 2;
@@ -840,6 +860,19 @@ class LightRenderer {
         if (a.glow > .002){ g.globalAlpha = Math.min(1, a.glow); this.put(sprite('glow', a.col), cx, a.cy, W * 2.4, a.pitch * 1.5); }
       }
     });
+    // Yanan LED camları tüm ışık katmanlarından sonra, örterek çizilir: katmanlar toplanınca LED'in içi
+    // beyaza dönmez, kendi doygun renginde kalır. Üstüne aynı renkte hafif bir parıltı eklenir.
+    g.globalCompositeOperation = 'source-over';
+    for (let j = 0; j < lit.length; j += 5){
+      const c = lit[j], x = lit[j + 1], y = lit[j + 2], s = lit[j + 3], b = lit[j + 4];
+      g.globalAlpha = Math.min(1, b * 1.05); this.put(lensSprite(c, s < 0), x, y, s < 0 ? -s * 1.7 : s * 1.18);
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < lit.length; j += 5){
+      const s = Math.abs(lit[j + 3]) * (lit[j + 3] < 0 ? 2.4 : 1);
+      g.globalAlpha = Math.min(1, lit[j + 4] * .9); this.put(sprite('glow', lit[j]), lit[j + 1], lit[j + 2], s * 2.2);
+      g.globalAlpha = lit[j + 4] * .5;  this.put(sprite('core', lit[j]), lit[j + 1], lit[j + 2], s * .9);
+    }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
 }
