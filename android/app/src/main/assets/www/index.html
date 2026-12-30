@@ -811,14 +811,14 @@ class LightRenderer {
         g.globalAlpha = I;      this.put(glow, cx, H / 2, Math.max(cw * 2.2, H * 1.1));
         g.globalAlpha = I * .5; this.put(core, cx, H / 2, Math.min(cw, H) * .9);
         if (!this.fast){ g.globalAlpha = I * .3 * area; this.put(glow, cx, H / 2, diag * 1.6); }
-        const Bw = ((this.boost || 1) - 1) * gain * gain;          // ışık gücü: ışık panelinde daha geniş, daha yoğun renk (beyaz patlamaz)
+        const Bw = ((this.boost || 1) - 1) * gain * gain * gain;          // ışık gücü: ışık panelinde daha geniş, daha yoğun renk (beyaz patlamaz)
         if (Bw > 0){
           g.globalAlpha = Math.min(1, I * .45 * Bw); this.put(glow, cx, H / 2, Math.max(cw * 3, H * 1.4));
           g.globalAlpha = Math.min(1, I * .3 * Bw);  this.put(core, cx, H / 2, Math.min(cw, H));
         }
         return;
       }
-      const B = ((this.boost || 1) - 1) * gain * gain;            // ışık gücü (Ayarlar → Işık gücü); beyaz gibi parlak renkler daha az güçlenir, patlamaz
+      const B = ((this.boost || 1) - 1) * gain * gain * gain;            // ışık gücü (Ayarlar → Işık gücü); beyaz gibi parlak renkler daha az güçlenir, patlamaz
       const pod = podSprite(col, h.pitch * .42), ps = pod.width;
       h.pods.forEach(p => {
         const b = (sw == null || h.multi) ? I : I * Math.exp(-Math.pow(p.sx - sw * 1.4, 2) * 1.1);
@@ -863,7 +863,7 @@ class LightRenderer {
         if (a.spill > .002){ g.globalAlpha = Math.min(1, a.spill); this.put(sprite('glow', a.col), a.x / a.spill, a.y / a.spill, diag * 1.3); }
       } else {                                                                                                          // yatay lens parlaması
         const cx = a.w > 0 ? a.x / a.w : W / 2;
-        if (a.core > .002){ g.globalAlpha = Math.min(1, a.core); this.put(sprite('core', a.col), cx, a.cy, W * 1.9, a.pitch * .35); }
+        if (a.core > .002){ g.globalAlpha = Math.min(1, a.core) * gainOf(a.col); this.put(sprite('core', a.col), cx, a.cy, W * 1.9, a.pitch * .35); }
         if (a.glow > .002){ g.globalAlpha = Math.min(1, a.glow); this.put(sprite('glow', a.col), cx, a.cy, W * 2.4, a.pitch * 1.5); }
       }
     });
@@ -879,7 +879,9 @@ class LightRenderer {
       const s = Math.abs(lit[j + 3]) * (lit[j + 3] < 0 ? 2.4 : 1);
       g.globalAlpha = Math.min(1, lit[j + 4] * .9); this.put(sprite('glow', lit[j]), lit[j + 1], lit[j + 2], s * 2.2);
       g.globalAlpha = lit[j + 4] * .5;  this.put(sprite('core', lit[j]), lit[j + 1], lit[j + 2], s * .9);
-      g.globalAlpha = lit[j + 4] * HOT * gainOf(lit[j]);  this.put(sprite('hot', lit[j]), lit[j + 1], lit[j + 2], s * 1.05);   // ortada hafif beyaz
+      // ortada hafif beyaz: büyük reflektörde küçük kalır, ışık gücü arttıkça azalır (Çok güçlü'de beyaz patlamasın)
+      g.globalAlpha = lit[j + 4] * HOT * gainOf(lit[j]) / Math.pow(this.boost || 1, .8);
+      this.put(sprite('hot', lit[j]), lit[j + 1], lit[j + 2], lit[j + 3] < 0 ? -lit[j + 3] * 1.3 : s * 1.05);
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
