@@ -811,14 +811,14 @@ class LightRenderer {
         g.globalAlpha = I;      this.put(glow, cx, H / 2, Math.max(cw * 2.2, H * 1.1));
         g.globalAlpha = I * .5; this.put(core, cx, H / 2, Math.min(cw, H) * .9);
         if (!this.fast){ g.globalAlpha = I * .3 * area; this.put(glow, cx, H / 2, diag * 1.6); }
-        const Bw = (this.boost || 1) - 1;                          // ışık gücü: ışık panelinde daha geniş, daha yoğun renk
+        const Bw = ((this.boost || 1) - 1) * gain * gain;          // ışık gücü: ışık panelinde daha geniş, daha yoğun renk (beyaz patlamaz)
         if (Bw > 0){
           g.globalAlpha = Math.min(1, I * .45 * Bw); this.put(glow, cx, H / 2, Math.max(cw * 3, H * 1.4));
           g.globalAlpha = Math.min(1, I * .3 * Bw);  this.put(core, cx, H / 2, Math.min(cw, H));
         }
         return;
       }
-      const B = (this.boost || 1) - 1;                            // ışık gücü (Ayarlar → Işık gücü)
+      const B = ((this.boost || 1) - 1) * gain * gain;            // ışık gücü (Ayarlar → Işık gücü); beyaz gibi parlak renkler daha az güçlenir, patlamaz
       const pod = podSprite(col, h.pitch * .42), ps = pod.width;
       h.pods.forEach(p => {
         const b = (sw == null || h.multi) ? I : I * Math.exp(-Math.pow(p.sx - sw * 1.4, 2) * 1.1);
@@ -879,7 +879,7 @@ class LightRenderer {
       const s = Math.abs(lit[j + 3]) * (lit[j + 3] < 0 ? 2.4 : 1);
       g.globalAlpha = Math.min(1, lit[j + 4] * .9); this.put(sprite('glow', lit[j]), lit[j + 1], lit[j + 2], s * 2.2);
       g.globalAlpha = lit[j + 4] * .5;  this.put(sprite('core', lit[j]), lit[j + 1], lit[j + 2], s * .9);
-      g.globalAlpha = lit[j + 4] * HOT;  this.put(sprite('hot', lit[j]), lit[j + 1], lit[j + 2], s * 1.05);   // ortada hafif beyaz
+      g.globalAlpha = lit[j + 4] * HOT * gainOf(lit[j]);  this.put(sprite('hot', lit[j]), lit[j + 1], lit[j + 2], s * 1.05);   // ortada hafif beyaz
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
