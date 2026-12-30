@@ -28,7 +28,7 @@ içinde taşıyan bir Android uygulaması.
 ## Sürüm 1.3
 
 - **Yeni uygulama ikonu:** parlak kırmızı çakar kubbesi, iki yanda mavi-kırmızı siren dalgaları (Android tüm boyutlar + uyarlanabilir ikon, web, Play Store).
-- **LED'lerin içi artık kendi renginde:** yanan LED'lerin ortası beyaza dönmüyor; kırmızı kırmızı, mavi mavi yanıyor (tüm temalar, özellikle *Çok güçlü* ışıkta).
+- **LED'lerin içi artık kendi renginde:** yanan LED'ler kırmızı ve mavi dolu yanıyor, ortada yalnızca hafif bir beyaz parlama var (tüm temalar, özellikle *Çok güçlü* ışıkta).
 
 `versionCode` 4, `versionName` "1.3". Play Console'a yüklenecek imzalı `.aab` yükleme anahtarıyla derlenmelidir (aşağıdaki derleme adımları).
 

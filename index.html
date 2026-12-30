@@ -542,6 +542,12 @@ function sprite(kind, color){
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
     const lc = deep(color);
     const g = c.getContext('2d'), [r, gg, b] = hexRgb(lc), rgba = a => `rgba(${r},${gg},${b},${a})`;
+    if (kind === 'hot'){                  // LED'in ortasındaki küçük beyaz parlama (kamerada görüldüğü gibi)
+      const hg = g.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2);
+      hg.addColorStop(0, 'rgba(255,255,255,1)'); hg.addColorStop(.18, 'rgba(255,255,255,.85)');
+      hg.addColorStop(.42, rgba(.45)); hg.addColorStop(1, rgba(0));
+      g.fillStyle = hg; g.fillRect(0, 0, S, S); return c;
+    }
     if (kind === 'star'){                 // kamera merceğinin yıldız ışınları (merkez beyaz değil, rengin açık tonu)
       const [sr, sg, sb] = hexRgb(mix(lc, '#ffffff', .15));
       [[0,.03,1],[Math.PI/2,.03,1],[Math.PI/4,.018,.6],[-Math.PI/4,.018,.6]].forEach(([a, th, len]) => {
@@ -561,6 +567,7 @@ function sprite(kind, color){
     return c;
   });
 }
+const HOT = .85;   // LED ortasındaki beyaz parlamanın gücü (0 = hiç, 1 = belirgin)
 // Yanan LED'in camı: doygun renkle dolu yuvarlak kare (ortası rengin açık tonu, beyaz değil)
 function lensSprite(color, round){
   return cached('lens' + color + (round ? 'o' : ''), () => {
@@ -872,6 +879,7 @@ class LightRenderer {
       const s = Math.abs(lit[j + 3]) * (lit[j + 3] < 0 ? 2.4 : 1);
       g.globalAlpha = Math.min(1, lit[j + 4] * .9); this.put(sprite('glow', lit[j]), lit[j + 1], lit[j + 2], s * 2.2);
       g.globalAlpha = lit[j + 4] * .5;  this.put(sprite('core', lit[j]), lit[j + 1], lit[j + 2], s * .9);
+      g.globalAlpha = lit[j + 4] * HOT;  this.put(sprite('hot', lit[j]), lit[j + 1], lit[j + 2], s * 1.05);   // ortada hafif beyaz
     }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
