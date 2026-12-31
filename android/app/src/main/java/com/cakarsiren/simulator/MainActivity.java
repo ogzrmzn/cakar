@@ -23,6 +23,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.window.OnBackInvokedDispatcher;
 
 import androidx.webkit.WebViewAssetLoader;
@@ -40,6 +41,7 @@ import androidx.webkit.WebViewAssetLoader;
  *  - Geri tuşu: sayfa geçmişinde geri gider (çakar ekranından ana ekrana döner).
  *  - Ses tuşları medya sesini kontrol eder.
  *  - Ekran yönü: varsayılan olarak telefon döndürme kilidi açık olmasa da döner; sayfa yatay/dikey kilitleyebilir.
+ *  - Reklamlar (Ads sınıfı): banner yalnızca ana ekranda, geçiş reklamı ana ekrana dönüşte; Avrupa'da izin formu.
  */
 public class MainActivity extends Activity {
 
@@ -48,6 +50,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private WebViewAssetLoader assetLoader;
+    private Ads ads;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,12 +66,18 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(lp);
         }
 
-        FrameLayout root = new FrameLayout(this);
+        // Dikey düzen: üstte sayfa (WebView), altta banner alanı (yalnızca ana ekranda görünür)
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.BLACK);
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
-        root.addView(web, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout bannerBox = new FrameLayout(this);
+        bannerBox.setBackgroundColor(Color.BLACK);
+        bannerBox.setVisibility(View.GONE);
+        root.addView(bannerBox, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(root);
 
         // Kamera çentiği / delik ekran kontrollerin üstüne binmesin: o kenar kadar boşluk bırak
@@ -132,6 +141,9 @@ public class MainActivity extends Activity {
         }
 
         hideSystemBars();
+
+        ads = new Ads(this, bannerBox);
+        ads.start();
     }
 
     /** Geri: sayfa geçmişi varsa (çakar ekranı) ana ekrana dön, yoksa uygulamayı kapat. */
@@ -177,12 +189,14 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (web != null) { web.onPause(); web.pauseTimers(); }
+        if (ads != null) ads.pause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (web != null) { web.resumeTimers(); web.onResume(); }
+        if (ads != null) ads.resume();
         hideSystemBars();
     }
 
@@ -194,6 +208,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (ads != null) { ads.destroy(); ads = null; }
         if (web != null) {
             web.removeJavascriptInterface("CakarApp");
             web.destroy();
@@ -232,6 +247,29 @@ public class MainActivity extends Activity {
                                          : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
                 getWindow().setAttributes(lp);
             });
+        }
+
+        /** Banner: sayfa ana ekrandayken true, başka ekrandayken false. */
+        @JavascriptInterface
+        public void setBanner(boolean visible) {
+            runOnUiThread(() -> { if (ads != null) ads.setBannerWanted(visible); });
+        }
+
+        /** Bir temadan ana ekrana dönüldü (geçiş reklamı için doğal ara). */
+        @JavascriptInterface
+        public void returnedHome() {
+            runOnUiThread(() -> { if (ads != null) ads.onReturnHome(); });
+        }
+
+        /** Avrupa'da reklam izin ayarlarını yeniden açma düğmesi gerekli mi? */
+        @JavascriptInterface
+        public boolean privacyOptionsRequired() {
+            return ads != null && ads.privacyOptionsRequired();
+        }
+
+        @JavascriptInterface
+        public void showPrivacyOptions() {
+            runOnUiThread(() -> { if (ads != null) ads.showPrivacyOptions(); });
         }
     }
 }

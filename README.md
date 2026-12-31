@@ -15,7 +15,11 @@ içinde taşıyan bir Android uygulaması.
 | `android/` | Android projesi (WebView kabuğu, `assets/www/index.html`) |
 | `dist/cakar-siren-1.3.aab` | Play Console paketi, sürüm 1.3 (yeni yükleme anahtarıyla imzalı) |
 | `dist/cakar-siren-1.3-test.apk` | Sürüm 1.3 test paketi (aynı anahtarla imzalı) |
-| `play-store/` | Mağaza görselleri (ikon, tanıtım görseli, ekran görüntüleri) |
+| `play-store/magaza-metinleri.md` | Mağaza adı, kısa ve tam açıklama (Türkçe + İngilizce) |
+| `play-store/tr/`, `play-store/en/` | Ekran görüntüleri (1080×1920 / 1920×1080) ve tanıtım görseli 1024×500 |
+| `play-store/icon-512.png` | Mağaza ikonu 512×512 |
+| `privacy.html` | Gizlilik politikası (TR + EN): https://ogzrmzn.github.io/cakar/privacy.html |
+| `android/admob.properties` | AdMob kimlikleri (şimdilik Google test kimlikleri) |
 
 ## Telefonda hızlı test
 
@@ -26,6 +30,17 @@ içinde taşıyan bir Android uygulaması.
   **Ana ekrana ekle** ile uygulama gibi kurulabilir.
 
 ## Sürüm 1.3
+
+- **Reklamlar (Google AdMob):** banner yalnızca ana ekranda (ışıklar yanarken reklam yok); tam ekran geçiş reklamı
+  yalnızca temadan ana ekrana dönerken, en fazla 3 dönüşte bir ve en az 2 dakika arayla. Avrupa / Birleşik Krallık /
+  İsviçre'de ilk açılışta Google'ın izin formu çıkar; Yardım ekranında **Reklam gizlilik ayarları** düğmesi görünür.
+  Reklamlar yalnızca Android'de; web sürümünde reklam yok. Bu yüzden uygulama artık **INTERNET** izni kullanıyor.
+- **Hız kaydı:** bir temada hızı değiştirirseniz o temaya kaydedilir; uygulamayı kapatıp telefonu yeniden başlatsanız
+  da aynı hızla açılır. Hızına dokunulmamış temalar orta hızda açılır.
+- **Ekran parlaklığı** (Android, Ayarlar → Görünüm → *Ekranı en parlak yap*, varsayılan açık): tema açıkken ekran
+  en parlak olur; ana ekrana dönünce veya uygulamadan çıkınca telefonun kendi parlaklığına döner. Sistem ayarına
+  dokunmaz, izin istemez.
+- **Gizlilik politikası:** Yardım ekranının altında bağlantısı var.
 
 - **İngilizce dil desteği:** telefon / tarayıcı dili Türkçe değilse uygulama İngilizce açılır (*Beacon & Siren*). Yardım ekranındaki **Language: English / Dil: Türkçe** düğmesiyle elle değiştirilebilir. Android'de uygulama adı da dile göre değişir.
 
@@ -49,6 +64,36 @@ içinde taşıyan bir Android uygulaması.
 - İlk kullanımda bir kez ipucu; Android'de butonlarda hafif titreşim.
 - Siren ve korna sesleri boş zamanda önceden hazırlanır (ilk basışta bekleme olmaz); ses desteklenmiyorsa uyarı verilir.
 - **Daha akıcı çizim:** ekran boyu ışık efektleri renk başına tek seferde çizilir (çok bölmeli temalarda belirgin hız artışı).
+
+## AdMob'u gerçek kimliklerle açma
+
+`android/admob.properties` dosyasında şu an Google'ın **test kimlikleri** var: reklamlar "Test Ad" yazısıyla
+görünür ve gelir getirmez. Yayından önce:
+
+1. [AdMob](https://admob.google.com) → **Uygulamalar → Uygulama ekle** → Android, "Google Play'de listelendi mi?" → Hayır
+   (henüz yayında değilse) → ad: *Çakar & Siren*.
+2. Uygulamanın içinde iki reklam birimi oluşturun: **Banner** ve **Geçiş (Interstitial)**.
+3. Üç kimliği `android/admob.properties` içine yazın (`appId` `~` içerir, birimler `/` içerir) ve paketi yeniden derleyin.
+4. AdMob → **Gizlilik ve mesajlaşma → GDPR**: bir izin mesajı oluşturup yayınlayın (Avrupa'daki izin formu buradan gelir).
+5. Play Console'da uygulama yayına girince AdMob'da uygulamayı mağaza girişine bağlayın ve
+   `https://ogzrmzn.github.io/cakar/app-ads.txt` için AdMob'un verdiği satırla bir `app-ads.txt` ekleyin
+   (geliştirici web sitesi alanına `https://ogzrmzn.github.io/cakar/` yazın).
+
+Gerçek reklamlara kendiniz dokunmayın ve kendi telefonunuzda test ederken test kimliklerini kullanın; aksi halde
+AdMob hesabı kapatılabilir.
+
+## Play Console formları
+
+- **Gizlilik politikası:** `https://ogzrmzn.github.io/cakar/privacy.html`
+- **Reklam içeriyor:** Evet.
+- **Reklam kimliği:** Evet, reklam için kullanılıyor (AdMob).
+- **Veri güvenliği:** Veri toplanıyor / paylaşılıyor → *Cihaz veya diğer kimlikler* (reklam kimliği), *Uygulama
+  etkinliği* (uygulama etkileşimleri), *Yaklaşık konum* (IP'den), *Uygulama bilgileri ve performansı* (çökme ve
+  teşhis kayıtları) → amaç: Reklamcılık veya pazarlama, Analiz, Dolandırıcılığı önleme. Aktarım sırasında şifreli: Evet.
+  Kullanıcı veri silme isteyebilir mi: Hayır (uygulamada hesap yok; veriler Google'da). Hesap oluşturma yok.
+- **Hedef kitle:** 13 yaş ve üstü (çocuklara yönelik değil; yanıp sönen ışık uyarısı var).
+- **İçerik derecelendirmesi anketi:** şiddet, cinsellik, kumar vb. yok → genelde *Herkes / PEGI 3*.
+- **Uygulama kategorisi:** Eğlence.
 
 ## Önceki eklemeler
 
