@@ -221,5 +221,17 @@ public class MainActivity extends Activity {
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
+
+        /** Ekran parlaklığı: true → yalnızca bu pencere için en yüksek; false → telefonun kendi ayarı.
+         *  Sistem ayarı değiştirilmez, izin gerekmez; uygulamadan çıkınca parlaklık kendiliğinden eski haline döner. */
+        @JavascriptInterface
+        public void setMaxBrightness(boolean on) {
+            runOnUiThread(() -> {
+                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.screenBrightness = on ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+                                         : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                getWindow().setAttributes(lp);
+            });
+        }
     }
 }
