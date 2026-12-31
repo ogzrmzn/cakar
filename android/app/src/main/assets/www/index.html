@@ -560,7 +560,7 @@ function sprite(kind, color){
     return c;
   });
 }
-const HOT = .55;   // LED ortasındaki beyaz parlamanın gücü (0 = hiç, 1 = belirgin)
+const HOT = .75;   // LED ortasındaki beyaz parlamanın gücü (0 = hiç, 1 = belirgin)
 // Yanan LED'in camı: doygun renkle dolu yuvarlak kare (ortası rengin açık tonu, beyaz değil)
 function lensSprite(color, round){
   return cached('lens' + color + (round ? 'o' : ''), () => {
