@@ -13,7 +13,7 @@ içinde taşıyan bir Android uygulaması.
 | `index.html`, `sw.js`, `manifest.webmanifest`, ikonlar | Web sürümü (tek dosya + çevrimdışı çalışma) |
 | `tasarim/ikon-kaynak.png` | Uygulama ikonunun kaynak görseli (tüm ikon boyutları bundan üretildi) |
 | `android/` | Android projesi (WebView kabuğu, `assets/www/index.html`) |
-| `dist/cakar-siren-1.3.aab` | Play Console paketi, sürüm 1.3 (yeni yükleme anahtarıyla imzalı) |
+| `dist/cakar-siren-1.3.aab` | Play Console paketi, sürüm 1.3 (yeni yükleme anahtarıyla imzalı). **AdMob test kimlikleriyle** derlendi: gerçek kimlikler girilip yeniden derlenmeden üretime yüklenmemeli |
 | `dist/cakar-siren-1.3-test.apk` | Sürüm 1.3 test paketi (aynı anahtarla imzalı) |
 | `play-store/magaza-metinleri.md` | Mağaza adı, kısa ve tam açıklama (Türkçe + İngilizce) |
 | `play-store/tr/`, `play-store/en/` | Ekran görüntüleri (1080×1920 / 1920×1080) ve tanıtım görseli 1024×500 |
