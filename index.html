@@ -305,7 +305,8 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
       </div>
       <button class="btn-sec" id="btnLang" style="width:100%;margin-bottom:10px"></button>
       <button class="btn-sec danger" id="btnReset" style="width:100%"><span data-icon="reset" data-size="18"></span>Ayarları sıfırla</button>
-      <p class="ver">Sürüm 1.3</p>
+      <p class="ver"><a id="privLink" href="https://ogzrmzn.github.io/cakar/privacy.html#tr" target="_blank" rel="noopener" style="color:inherit">Gizlilik politikası</a></p>
+      <p class="ver" style="margin-top:4px">Sürüm 1.3</p>
     </div>
 
     <button id="btnOk" class="btn-main">Anladım</button>
@@ -430,7 +431,7 @@ const EN = {
   'Klavye (bilgisayarda)':'Keyboard (on a computer)', 'Boşluk':'Space',
   'siren ·':'siren ·', 'korna (basılı tut) ·':'horn (hold) ·', 'tema ·':'theme ·', 'hız ·':'speed ·', 'desen ·':'pattern ·',
   'ayarlar ·':'settings ·', 'tam ekran ·':'full screen ·', 'geri':'back',
-  'Ana ekrana ekle':'Add to home screen', 'Paylaş':'Share', 'Ayarları sıfırla':'Reset settings', 'Sürüm 1.3':'Version 1.3',
+  'Ana ekrana ekle':'Add to home screen', 'Paylaş':'Share', 'Ayarları sıfırla':'Reset settings', 'Sürüm 1.3':'Version 1.3', 'Gizlilik politikası':'Privacy policy',
   'Anladım':'Got it', 'Kapat':'Close', 'Bir tema seçin':'Choose a theme', 'SON KULLANILAN':'LAST USED',
   'Yalnızca eğlence, oyun ve film/video çekimi içindir. Trafikte kullanmayın.':'For fun, games and filming only. Do not use in traffic.',
   'HIZLI':'FAST', 'Ayarlar':'Settings', 'Işık deseni':'Light pattern', 'Hız':'Speed', 'flaş / sn':'flashes / s',
@@ -1448,6 +1449,7 @@ $('btnOk').addEventListener('click', () => {
 });
 $('btnInfo').addEventListener('click', openInfo);
 if (IN_APP) $('brightRow').hidden = false;
+if (LANG === 'en') $('privLink').href = $('privLink').href.replace('#tr', '#en');
 $('brightSwitch').addEventListener('click', () => { maxBright = !maxBright; store.set('maxBright', maxBright); if (live) Bright.set(maxBright); refresh(); });
 // Dil değiştir: seçim kaydedilir, sayfa yeni dille yeniden açılır
 $('btnLang').textContent = LANG === 'tr' ? 'Language: English' : 'Dil: Türkçe';
