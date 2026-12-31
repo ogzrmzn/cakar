@@ -1,7 +1,6 @@
 package com.cakarsiren.simulator;
 
 import android.app.Activity;
-import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
@@ -29,16 +28,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Kurallar:
  *  - Banner yalnızca ana ekranda (tema seçimi) görünür; ışıklar yanarken reklam yoktur.
- *  - Geçiş reklamı yalnızca bir temadan ana ekrana dönerken gösterilir: uygulama açıldıktan sonra ilk 3 dakika hiç,
- *    sonra en az 4 dönüşte bir ve en az 4 dakika arayla (doğal bir ara; kullanıcıyı yarıda kesmez).
+ *  - Geçiş reklamı yalnızca bir temadan ana ekrana dönerken, her 4 dönüşte bir gösterilir
+ *    (doğal bir ara; kullanıcıyı yarıda kesmez).
  *  - Avrupa Ekonomik Alanı / Birleşik Krallık / İsviçre'de önce Google'ın izin formu gösterilir;
  *    reklam ancak izin bilgisi reklam istemeye uygun olduğunda yüklenir.
  * Kimlikler android/admob.properties dosyasındadır (BuildConfig'e derlenir).
  */
 final class Ads {
-    private static final long FIRST_DELAY_MS = 3 * 60 * 1000;        // açılıştan sonra ilk 3 dk geçiş reklamı yok
-    private static final long INTERSTITIAL_GAP_MS = 4 * 60 * 1000;   // iki geçiş reklamı arası en az 4 dk
-    private static final int INTERSTITIAL_EVERY = 4;                 // en az 4 ana ekrana dönüşte bir
+    private static final int INTERSTITIAL_EVERY = 4;                 // her 4 ana ekrana dönüşte bir
 
     private final Activity act;
     private final FrameLayout bannerBox;
@@ -49,8 +46,6 @@ final class Ads {
     private boolean bannerLoaded = false, bannerWanted = false;
     private InterstitialAd interstitial;
     private boolean loadingInterstitial = false;
-    private final long openedAt = SystemClock.elapsedRealtime();
-    private long lastInterstitial = 0;
     private int returns = 0;
     private boolean showing = false;   // tam ekran reklam açık mı
 
@@ -123,9 +118,7 @@ final class Ads {
     /** Bir temadan ana ekrana dönüldü: kurallara uyuyorsa geçiş reklamını göster. */
     void onReturnHome() {
         returns++;
-        long now = SystemClock.elapsedRealtime();
-        boolean due = returns >= INTERSTITIAL_EVERY && now - openedAt >= FIRST_DELAY_MS
-                && (lastInterstitial == 0 || now - lastInterstitial >= INTERSTITIAL_GAP_MS);
+        boolean due = returns >= INTERSTITIAL_EVERY;
         if (!due || interstitial == null) { loadInterstitial(); return; }
         InterstitialAd ad = interstitial;
         interstitial = null;
@@ -133,7 +126,6 @@ final class Ads {
             @Override public void onAdDismissedFullScreenContent() { showing = false; loadInterstitial(); }
             @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { showing = false; loadInterstitial(); }
         });
-        lastInterstitial = now;
         returns = 0;
         showing = true;
         ad.show(act);

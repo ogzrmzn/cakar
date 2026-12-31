@@ -32,7 +32,7 @@ içinde taşıyan bir Android uygulaması.
 ## Sürüm 1.3
 
 - **Reklamlar (Google AdMob):** banner yalnızca ana ekranda (ışıklar yanarken reklam yok); tam ekran geçiş reklamı
-  yalnızca temadan ana ekrana dönerken, açılıştan sonra ilk 3 dakika hiç, sonra en az 4 dönüşte bir ve en az 4 dakika arayla. Avrupa / Birleşik Krallık /
+  yalnızca temadan ana ekrana dönerken, her 4 dönüşte bir. Avrupa / Birleşik Krallık /
   İsviçre'de ilk açılışta Google'ın izin formu çıkar; Yardım ekranında **Reklam gizlilik ayarları** düğmesi görünür.
   Reklamlar yalnızca Android'de; web sürümünde reklam yok. Bu yüzden uygulama artık **INTERNET** izni kullanıyor.
 - **Varsayılan hızlar:** *12 LED Çakar* gerçekçi hızda 5 flaş/sn · Orijinal · Yelp; *Beyaz Ortalı* gerçekçi hızda 7,2 flaş/sn · Dörtlü · Phaser açılır. *Gerçekçi hız* açık/kapalı da temaya göre kaydedilir.
