@@ -560,6 +560,7 @@ function sprite(kind, color){
     return c;
   });
 }
+const AMBIENT = 1.9;   // ışık yanınca ekranın boş (siyah) kısımlarının renkle dolma miktarı (1 = eski hâl)
 const HOT = 1;   // LED ortasındaki beyaz parlamanın gücü (0 = hiç, 1 = belirgin)
 // Yanan LED'in camı: doygun renkle dolu yuvarlak kare (ortası rengin açık tonu, beyaz değil)
 function lensSprite(color, round){
@@ -842,8 +843,8 @@ class LightRenderer {
       // renk başına TEK seferde çizilir → çok bölmeli temalarda çizim sayısı büyük ölçüde azalır
       const sa = Math.sqrt(area);
       const f = acc.get('f' + col) || acc.set('f' + col, { full:true, col, haze:0, spill:0, x:0, y:0 }).get('f' + col);
-      if (!this.fast) f.haze += I * .06 * gain * area + (k > .02 ? k * .1 * area : 0) + (B > 0 ? I * .05 * B * gain * area : 0);
-      const sp = I * .45 * gain * area + (B > 0 ? I * .4 * B * gain * area : 0);
+      if (!this.fast) f.haze += AMBIENT * (I * .06 * gain * area + (k > .02 ? k * .1 * area : 0) + (B > 0 ? I * .05 * B * gain * area : 0));
+      const sp = Math.sqrt(AMBIENT) * (I * .45 * gain * area + (B > 0 ? I * .4 * B * gain * area : 0));
       f.spill += sp; f.x += bx * sp; f.y += h.cy * sp;
       const rk = 'r' + col + Math.round(h.cy) + '|' + Math.round(h.pitch);
       const r = acc.get(rk) || acc.set(rk, { full:false, col, cy:h.cy, pitch:h.pitch, core:0, glow:0, x:0, w:0 }).get(rk);
@@ -853,7 +854,7 @@ class LightRenderer {
     acc.forEach(a => {
       if (a.full){
         if (a.haze > .002){ g.globalAlpha = Math.min(1, a.haze); g.fillStyle = deep(a.col); g.fillRect(0, 0, W, H); }          // ortam sisi
-        if (a.spill > .002){ g.globalAlpha = Math.min(1, a.spill); this.put(sprite('glow', a.col), a.x / a.spill, a.y / a.spill, diag * 1.3); }
+        if (a.spill > .002){ g.globalAlpha = Math.min(1, a.spill); this.put(sprite('glow', a.col), a.x / a.spill, a.y / a.spill, diag * (1.3 + .25 * (AMBIENT - 1))); }
       } else {                                                                                                          // yatay lens parlaması
         const cx = a.w > 0 ? a.x / a.w : W / 2;
         if (a.core > .002){ g.globalAlpha = Math.min(1, a.core) * Math.pow(gainOf(a.col), 2); this.put(sprite('core', a.col), cx, a.cy, W * 1.9, a.pitch * .35); }
