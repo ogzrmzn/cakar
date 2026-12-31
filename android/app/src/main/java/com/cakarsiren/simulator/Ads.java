@@ -29,15 +29,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Kurallar:
  *  - Banner yalnızca ana ekranda (tema seçimi) görünür; ışıklar yanarken reklam yoktur.
- *  - Geçiş reklamı yalnızca bir temadan ana ekrana dönerken, en fazla 3 dönüşte bir ve
- *    en az 2 dakika arayla gösterilir (doğal bir ara; kullanıcıyı yarıda kesmez).
+ *  - Geçiş reklamı yalnızca bir temadan ana ekrana dönerken gösterilir: uygulama açıldıktan sonra ilk 3 dakika hiç,
+ *    sonra en az 4 dönüşte bir ve en az 4 dakika arayla (doğal bir ara; kullanıcıyı yarıda kesmez).
  *  - Avrupa Ekonomik Alanı / Birleşik Krallık / İsviçre'de önce Google'ın izin formu gösterilir;
  *    reklam ancak izin bilgisi reklam istemeye uygun olduğunda yüklenir.
  * Kimlikler android/admob.properties dosyasındadır (BuildConfig'e derlenir).
  */
 final class Ads {
-    private static final long INTERSTITIAL_GAP_MS = 2 * 60 * 1000;   // iki geçiş reklamı arası en az 2 dk
-    private static final int INTERSTITIAL_EVERY = 3;                 // her 3 ana ekrana dönüşte bir
+    private static final long FIRST_DELAY_MS = 3 * 60 * 1000;        // açılıştan sonra ilk 3 dk geçiş reklamı yok
+    private static final long INTERSTITIAL_GAP_MS = 4 * 60 * 1000;   // iki geçiş reklamı arası en az 4 dk
+    private static final int INTERSTITIAL_EVERY = 4;                 // en az 4 ana ekrana dönüşte bir
 
     private final Activity act;
     private final FrameLayout bannerBox;
@@ -48,8 +49,10 @@ final class Ads {
     private boolean bannerLoaded = false, bannerWanted = false;
     private InterstitialAd interstitial;
     private boolean loadingInterstitial = false;
+    private final long openedAt = SystemClock.elapsedRealtime();
     private long lastInterstitial = 0;
     private int returns = 0;
+    private boolean showing = false;   // tam ekran reklam açık mı
 
     Ads(Activity act, FrameLayout bannerBox) {
         this.act = act;
@@ -121,15 +124,18 @@ final class Ads {
     void onReturnHome() {
         returns++;
         long now = SystemClock.elapsedRealtime();
-        boolean due = returns % INTERSTITIAL_EVERY == 0 && (lastInterstitial == 0 || now - lastInterstitial >= INTERSTITIAL_GAP_MS);
+        boolean due = returns >= INTERSTITIAL_EVERY && now - openedAt >= FIRST_DELAY_MS
+                && (lastInterstitial == 0 || now - lastInterstitial >= INTERSTITIAL_GAP_MS);
         if (!due || interstitial == null) { loadInterstitial(); return; }
         InterstitialAd ad = interstitial;
         interstitial = null;
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override public void onAdDismissedFullScreenContent() { loadInterstitial(); }
-            @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { loadInterstitial(); }
+            @Override public void onAdDismissedFullScreenContent() { showing = false; loadInterstitial(); }
+            @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { showing = false; loadInterstitial(); }
         });
         lastInterstitial = now;
+        returns = 0;
+        showing = true;
         ad.show(act);
     }
 
@@ -144,6 +150,9 @@ final class Ads {
             init();
         });
     }
+
+    /** Tam ekran reklam açıkken WebView sayaçları durdurulmamalı (reklam da WebView'dir; donarsa kapatılamaz). */
+    boolean isShowingFullScreen() { return showing; }
 
     // ---------------- Yaşam döngüsü ----------------
     void pause()   { if (banner != null) banner.pause(); }

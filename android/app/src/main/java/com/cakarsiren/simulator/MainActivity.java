@@ -188,7 +188,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (web != null) { web.onPause(); web.pauseTimers(); }
+        // pauseTimers() uygulamadaki TÜM WebView'ları durdurur (reklamınki dahil). Tam ekran reklam açılırken
+        // durdurulursa reklamın kapatma düğmesi çalışmaz; bu yüzden reklam gösterilirken yalnızca sayfa duraklatılır.
+        boolean adShowing = ads != null && ads.isShowingFullScreen();
+        if (web != null) { web.onPause(); if (!adShowing) web.pauseTimers(); }
         if (ads != null) ads.pause();
     }
 
