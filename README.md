@@ -27,6 +27,8 @@ içinde taşıyan bir Android uygulaması.
 
 ## Sürüm 1.3
 
+- **İngilizce dil desteği:** telefon / tarayıcı dili Türkçe değilse uygulama İngilizce açılır (*Beacon & Siren*). Yardım ekranındaki **Language: English / Dil: Türkçe** düğmesiyle elle değiştirilebilir. Android'de uygulama adı da dile göre değişir.
+
 - **Sadeleştirme:** *Akan*, *Strobe* ve *Dönüşüm* desenleri, *Turuncu* teması ve *Hi-Lo*, *Uyarı Bip*, *Parti* sesleri kaldırıldı. Kalan desenler: Orijinal (12 LED), Çift, Dörtlü, Döner · sesler: Wail, Yelp, Phaser.
 - **Hız:** her tema orta hızda (1,5 flaş/sn; gerçekçi hızda 6) açılır.
 

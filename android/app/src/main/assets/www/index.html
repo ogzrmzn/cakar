@@ -303,6 +303,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
         <button class="btn-sec" id="btnInstall2"><span data-icon="download" data-size="18"></span>Ana ekrana ekle</button>
         <button class="btn-sec" id="btnShare"><span data-icon="share" data-size="18"></span>Paylaş</button>
       </div>
+      <button class="btn-sec" id="btnLang" style="width:100%;margin-bottom:10px"></button>
       <button class="btn-sec danger" id="btnReset" style="width:100%"><span data-icon="reset" data-size="18"></span>Ayarları sıfırla</button>
       <p class="ver">Sürüm 1.3</p>
     </div>
@@ -398,6 +399,90 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 'use strict';
 
 /* =====================================================================
+   DİL (Türkçe / İngilizce)
+   Metinler kaynakta Türkçe yazılır; telefon / tarayıcı dili Türkçe değilse İngilizce gösterilir.
+   Yardım ekranındaki düğmeyle elle değiştirilebilir (kaydedilir).
+   ===================================================================== */
+const LANG = (() => {
+  try{ const v = JSON.parse(localStorage.getItem('cakar2:lang')); if (v === 'tr' || v === 'en') return v; }catch{}
+  const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'tr']);
+  return String(langs[0] || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+})();
+const EN = {
+  // genel
+  'Çakar & Siren':'Beacon & Siren', 'Çakar & Siren Simülatörü':'Beacon & Siren Simulator',
+  'Film, video ve eğlence için ışık ve siren efektleri':'Light and siren effects for film, video and fun',
+  'Yalnızca eğlence ve film çekimi':'For fun and filming only',
+  'Bu uygulama yalnızca eğlence, oyun ve film çekimi içindir. Trafikte veya araç camında kullanmak yasa dışıdır.':
+    'This app is for fun, games and filming only. Using it in traffic or in a vehicle window is illegal.',
+  'Işığa duyarlılık (epilepsi) uyarısı':'Photosensitivity (epilepsy) warning',
+  'Yanıp sönen parlak ışıklar içerir. Işığa duyarlı epilepsiniz varsa kullanmayın; baş dönmesi, görme bozukluğu veya kas seğirmesi olursa hemen durdurun.':
+    'Contains bright flashing lights. Do not use if you have photosensitive epilepsy; stop immediately if you feel dizzy or notice vision changes or muscle twitching.',
+  'Nasıl kullanılır':'How to use',
+  'Ekrana dokun:':'Tap the screen:', 'kontrolleri göster / gizle':'show / hide controls',
+  'Sağa-sola kaydır':'Swipe left or right', 'ya da üstteki okları kullan: tema değiştir':'or use the arrows at the top: change theme',
+  'Korna:':'Horn:', 'basılı tuttuğun sürece çalar':'plays while you hold it',
+  'Ayarlar:':'Settings:', 'desen, hız, siren sesi, ışık gücü':'pattern, speed, siren sound, light power',
+  'Döndür:':'Rotate:', 'ekranı yatay / dikey kilitle':'lock the screen to landscape / portrait',
+  'Klavye (bilgisayarda)':'Keyboard (on a computer)', 'Boşluk':'Space',
+  'siren ·':'siren ·', 'korna (basılı tut) ·':'horn (hold) ·', 'tema ·':'theme ·', 'hız ·':'speed ·', 'desen ·':'pattern ·',
+  'ayarlar ·':'settings ·', 'tam ekran ·':'full screen ·', 'geri':'back',
+  'Ana ekrana ekle':'Add to home screen', 'Paylaş':'Share', 'Ayarları sıfırla':'Reset settings', 'Sürüm 1.3':'Version 1.3',
+  'Anladım':'Got it', 'Kapat':'Close', 'Bir tema seçin':'Choose a theme', 'SON KULLANILAN':'LAST USED',
+  'Yalnızca eğlence, oyun ve film/video çekimi içindir. Trafikte kullanmayın.':'For fun, games and filming only. Do not use in traffic.',
+  'HIZLI':'FAST', 'Ayarlar':'Settings', 'Işık deseni':'Light pattern', 'Hız':'Speed', 'flaş / sn':'flashes / s',
+  'flaş / sn · maks':'flashes / s · max', 'Gerçekçi hız':'Realistic speed', 'Siren sesi':'Siren sound', 'Görünüm':'View',
+  'Işık gücü':'Light power', 'Siren':'Siren', 'Korna':'Horn', 'Vazgeç':'Cancel', 'Maks':'Max',
+  'Yardım':'Help', 'Önceki tema':'Previous theme', 'Sonraki tema':'Next theme', 'Ekranı döndür':'Rotate screen',
+  'Tam ekran':'Full screen', 'Hızlı mod':'Fast mode', 'Ses seviyesi':'Volume',
+  // temalar
+  '12 LED Çakar':'12 LED Beacon', 'Tek sıra, 6 kırmızı · 6 mavi':'Single row, 6 red · 6 blue',
+  'Beyaz Ortalı':'White Center', 'Mavi-kırmızı, ortada beyaz flaşlar':'Blue-red with white flashes in the middle',
+  'Mavi-Kırmızı':'Blue-Red', 'Klasik, iki büyük lamba':'Classic, two large lamps',
+  'LED Tepe Lambası':'LED Light Bar', 'Uzun ışık çubuğu, dörtlü hızlı flaş':'Long light bar, fast quad flash',
+  'Kırmızı-Beyaz':'Red-White', 'Ambulans tarzı':'Ambulance style',
+  'Kırmızı':'Red', 'İtfaiye tarzı, döner ışık':'Fire truck style, rotating light',
+  'Disko / Parti':'Disco / Party', 'Rastgele renkler':'Random colors',
+  // desenler, sesler, görünüm, güç
+  'Orijinal':'Original', "3'er çakma":'Bursts of 3', 'Çift':'Double', 'İkili flaş':'Double flash',
+  'Dörtlü':'Quad', 'Dörtlü flaş':'Quad flash', 'Döner':'Rotating', 'Döner lamba':'Rotating beacon',
+  'Yavaş yükselen':'Slow rise', 'Hızlı':'Fast', 'Çok hızlı':'Very fast',
+  'LED Panel':'LED Panel', 'Işık Paneli':'Light Panel',
+  'Normal':'Normal', 'Güçlü':'Strong', 'Çok güçlü':'Very strong',
+  'Otomatik döndürme':'Auto-rotate', 'Yatay':'Landscape', 'Dikey':'Portrait',
+  // mesajlar
+  'Bu tarayıcı ses çalamıyor':'This browser cannot play sound', 'Telefonu yan çevirin':'Turn your phone sideways',
+  'Anladım, aç':'I understand, turn on',
+  "Hızlı mod, gerçek tepe lambaları gibi saniyede 3'ten fazla (en fazla 12) flaş üretir. Bu hız, ışığa duyarlı epilepsisi olan kişilerde nöbet tetikleyebilir. Çevrenizde böyle biri varsa açmayın. Rahatsızlık hissederseniz hemen kapatın.":
+    'Fast mode flashes more than 3 times per second (up to 12), like real light bars. This speed can trigger seizures in people with photosensitive epilepsy. Do not turn it on if someone like that is around. Turn it off immediately if you feel unwell.',
+  "Açık · 12 flaş/sn'ye kadar":'On · up to 12 flashes/s', 'Kapalı · en fazla 3 flaş/sn (güvenli)':'Off · max 3 flashes/s (safe)',
+  "Ses seviyesi 0 — Ayarlar'dan açın":'Volume is 0 — turn it up in Settings',
+  'İpucu: kontroller için ekrana dokunun · tema için sağa-sola kaydırın':'Tip: tap the screen for controls · swipe left or right to change theme',
+  'Hız: ':'Speed: ', ' flaş/sn':' flashes/s', 'Desen: ':'Pattern: ',
+  'Tarayıcı menüsünden “Ana ekrana ekle”yi seçin':'Choose “Add to Home screen” from the browser menu',
+  'Film, video ve eğlence için çakar ışığı ve siren':'Beacon lights and sirens for film, video and fun',
+  'Bağlantı kopyalandı':'Link copied', 'Ana ekrana eklendi':'Added to home screen',
+  'Sıfırla':'Reset', 'Ayarlar sıfırlandı':'Settings reset',
+  'Tüm temaların desen, hız, siren sesi ve ışık gücü ayarları ile ses seviyesi ilk haline döner.':
+    'Pattern, speed, siren sound and light power settings of all themes, and the volume, go back to their defaults.',
+};
+const T = s => (LANG === 'en' && EN[s] != null) ? EN[s] : s;
+const dec = n => LANG === 'tr' ? String(n).replace('.', ',') : String(n);     // ondalık ayırıcı: 1,5 / 1.5
+// Sayfadaki sabit metinleri ve erişilebilirlik etiketlerini çevir
+function translateDom(root){
+  if (LANG === 'tr') return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())){
+    const raw = n.nodeValue, key = raw.replace(/\s+/g, ' ').trim();
+    if (key && EN[key] != null){ const lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0]; n.nodeValue = lead + EN[key] + trail; }
+  }
+  root.querySelectorAll('[aria-label]').forEach(e => { const v = e.getAttribute('aria-label'); if (EN[v] != null) e.setAttribute('aria-label', EN[v]); });
+}
+document.documentElement.lang = LANG;
+document.title = T('Çakar & Siren Simülatörü');
+translateDom(document.body);
+
+/* =====================================================================
    İKONLAR
    ===================================================================== */
 const ICONS = {
@@ -443,16 +528,16 @@ const COLORS = { B:'#1d5cff', R:'#ff1f1f', W:'#eef3ff' };
 const mods = (spec) => spec.split(' ').map(t => ({ c:t[0], g:t.slice(2) }));   // "B:L R:R" → modüller
 const THEMES = [
   // 12 LED çakar: tek sıra — solda 6 kırmızı, sağda 6 mavi. Görünüm diğer temalarla aynı (rows:1 → bölme başına tek LED).
-  // order: kendi "Orijinal" deseni → 1. adım: kırmızı 1-3 + mavi 7-9 birlikte, 2. adım: kırmızı 4-6 + mavi 10-12 birlikte
-  { id:'serit12',   name:'12 LED Çakar',      desc:'Tek sıra, 6 kırmızı · 6 mavi',            rows:1,
+  // order: kendi T("Orijinal") deseni → 1. adım: kırmızı 1-3 + mavi 7-9 birlikte, 2. adım: kırmızı 4-6 + mavi 10-12 birlikte
+  { id:'serit12',   name:T('12 LED Çakar'),      desc:T('Tek sıra, 6 kırmızı · 6 mavi'),            rows:1,
     modules:mods('R:L R:L R:L R:L R:L R:L B:R B:R B:R B:R B:R B:R'),
     order:[[0,1,2,6,7,8],[3,4,5,9,10,11]], burst:3, power:'max', pattern:'orig', sound:'yelp' },   // power: varsayılan ışık gücü
-  { id:'beyazorta', name:'Beyaz Ortalı',      desc:'Mavi-kırmızı, ortada beyaz flaşlar',    modules:mods('B:L B:L B:L W:CL W:CR R:R R:R R:R'), pattern:'quad', sound:'phaser'},
-  { id:'klasik',    name:'Mavi-Kırmızı',      desc:'Klasik, iki büyük lamba',               modules:mods('B:L R:R'),                         pattern:'double', sound:'wail'  },
-  { id:'ledbar',    name:'LED Tepe Lambası',  desc:'Uzun ışık çubuğu, dörtlü hızlı flaş',   modules:mods('B:L B:L B:L B:L R:R R:R R:R R:R'), pattern:'quad',   sound:'yelp'  },
-  { id:'ambulans',  name:'Kırmızı-Beyaz',     desc:'Ambulans tarzı',                        modules:mods('R:L W:R'),                         pattern:'double', sound:'wail'  },
-  { id:'itfaiye',   name:'Kırmızı',           desc:'İtfaiye tarzı, döner ışık',             modules:mods('R:L R:R'),                         pattern:'rotator',sound:'wail'  },
-  { id:'disko',     name:'Disko / Parti',     desc:'Rastgele renkler',                      modules:mods('*:L *:R *:L *:R'), random:true,   pattern:'quad',   sound:'yelp'  },
+  { id:'beyazorta', name:T('Beyaz Ortalı'),      desc:T('Mavi-kırmızı, ortada beyaz flaşlar'),    modules:mods('B:L B:L B:L W:CL W:CR R:R R:R R:R'), pattern:'quad', sound:'phaser'},
+  { id:'klasik',    name:T('Mavi-Kırmızı'),      desc:T('Klasik, iki büyük lamba'),               modules:mods('B:L R:R'),                         pattern:'double', sound:'wail'  },
+  { id:'ledbar',    name:T('LED Tepe Lambası'),  desc:T('Uzun ışık çubuğu, dörtlü hızlı flaş'),   modules:mods('B:L B:L B:L B:L R:R R:R R:R R:R'), pattern:'quad',   sound:'yelp'  },
+  { id:'ambulans',  name:T('Kırmızı-Beyaz'),     desc:T('Ambulans tarzı'),                        modules:mods('R:L W:R'),                         pattern:'double', sound:'wail'  },
+  { id:'itfaiye',   name:T('Kırmızı'),           desc:T('İtfaiye tarzı, döner ışık'),             modules:mods('R:L R:R'),                         pattern:'rotator',sound:'wail'  },
+  { id:'disko',     name:T('Disko / Parti'),     desc:T('Rastgele renkler'),                      modules:mods('*:L *:R *:L *:R'), random:true,   pattern:'quad',   sound:'yelp'  },
 ];
 
 /* =====================================================================
@@ -472,14 +557,14 @@ function origSteps(n, theme){
   return st;
 }
 const PATTERNS = {
-  double: { name:'Çift',    env:[.012,.06], steps:() => [[LA,90],[[],110],[LA,90],[[],580],[RA,90],[[],110],[RA,90],[[],580]] },
-  quad:   { name:'Dörtlü',  env:[.008,.045],steps:() => { const a = []; for (const g of [LA, RA]) for (let i = 0; i < 4; i++) a.push([g,50],[[],50]); return a; } },
-  orig:   { name:'Orijinal', env:[.008,.06], steps:origSteps, only:true },
-  rotator:{ name:'Döner',   continuous:true },
+  double: { name:T('Çift'),    env:[.012,.06], steps:() => [[LA,90],[[],110],[LA,90],[[],580],[RA,90],[[],110],[RA,90],[[],580]] },
+  quad:   { name:T('Dörtlü'),  env:[.008,.045],steps:() => { const a = []; for (const g of [LA, RA]) for (let i = 0; i < 4; i++) a.push([g,50],[[],50]); return a; } },
+  orig:   { name:T('Orijinal'), env:[.008,.06], steps:origSteps, only:true },
+  rotator:{ name:T('Döner'),   continuous:true },
 };
 // Işık gücü seçenekleri (Ayarlar → Görünüm → Işık gücü). v: ek ışık katmanlarının çarpanı (1 = normal)
-const POWER = { normal:{ name:'Normal', v:1 }, strong:{ name:'Güçlü', v:1.8 }, max:{ name:'Çok güçlü', v:2.6 } };
-const PATTERN_SUB = { orig:'3\'er çakma', double:'İkili flaş', quad:'Dörtlü flaş', rotator:'Döner lamba' };
+const POWER = { normal:{ name:T('Normal'), v:1 }, strong:{ name:T('Güçlü'), v:1.8 }, max:{ name:T('Çok güçlü'), v:2.6 } };
+const PATTERN_SUB = { orig:T("3'er çakma"), double:T('İkili flaş'), quad:T('Dörtlü flaş'), rotator:T('Döner lamba') };
 
 /* GÜVENLİK
    Normal modda herhangi bir 1,05 sn'lik pencerede en fazla 3 flaş başlar (ışığa duyarlılık sınırı;
@@ -961,7 +1046,7 @@ const SYNTH = {
    - Siren/korna zinciri: alçak kesim → 1,4 kHz vurgu (horn hoparlör tınısı) → yumuşak doyum.
    ===================================================================== */
 const SOUNDS = { wail:'Wail', yelp:'Yelp', phaser:'Phaser' };
-const SOUND_SUB = { wail:'Yavaş yükselen', yelp:'Hızlı', phaser:'Çok hızlı' };
+const SOUND_SUB = { wail:T('Yavaş yükselen'), yelp:T('Hızlı'), phaser:T('Çok hızlı') };
 const SR = 48000;    // seslerin hesaplandığı örnekleme hızı (gerekirse tarayıcı dönüştürür)
 const Sound = {
   ctx:null, master:null, siren:null, voice:null, horn:null, cur:null, bufs:{}, raws:{},
@@ -1011,7 +1096,7 @@ const Sound = {
     v.src.stop(t + sec + .02);
   },
   play(type){
-    this.resume(); if (!this.ctx){ toast('Bu tarayıcı ses çalamıyor'); return false; }
+    this.resume(); if (!this.ctx){ toast(T('Bu tarayıcı ses çalamıyor')); return false; }
     this.release(this.voice, .06);
     this.voice = this.loop(type, .32, .05); this.cur = type;
     return true;
@@ -1019,7 +1104,7 @@ const Sound = {
   stop(){ if (this.ctx) this.release(this.voice, .08); this.voice = null; this.cur = null; },
   // KORNA: basılı tutulduğu sürece; siren çalıyorsa korna boyunca kısılır (gerçek siren kutuları gibi)
   hornStart(){
-    this.resume(); if (!this.ctx){ toast('Bu tarayıcı ses çalamıyor'); return; }
+    this.resume(); if (!this.ctx){ toast(T('Bu tarayıcı ses çalamıyor')); return; }
     if (this.horn) return;
     this.horn = this.loop('horn', .42, .012);
     if (this.voice){ const t = this.ctx.currentTime; this.voice.g.gain.setTargetAtTime(0, t, .02); }
@@ -1057,13 +1142,13 @@ function exitFullscreen(){ const ex = document.exitFullscreen || document.webkit
 if (IN_APP || !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('btnFs').style.display = 'none';
 
 // Döndürme: Otomatik → Yatay → Dikey
-const ORIENTS = [['auto','Otomatik döndürme'],['landscape','Yatay'],['portrait','Dikey']];
+const ORIENTS = [['auto',T('Otomatik döndürme')],['landscape',T('Yatay')],['portrait',T('Dikey')]];
 let orient = 0;
 function applyOrientation(o, silent){
   if (IN_APP){ try{ CakarApp.setOrientation(o); }catch{} }
   else if (screen.orientation && screen.orientation.lock){
     if (o === 'auto') try{ screen.orientation.unlock(); }catch{}
-    else { wantFs = true; enterFullscreen(); screen.orientation.lock(o).catch(() => { if (!silent) toast('Telefonu yan çevirin'); }); }
+    else { wantFs = true; enterFullscreen(); screen.orientation.lock(o).catch(() => { if (!silent) toast(T('Telefonu yan çevirin')); }); }
   }
 }
 $('btnRotate').addEventListener('click', () => {
@@ -1084,8 +1169,8 @@ function confirmBox({ title, text, ok, danger = false, ic = 'zap' }){
   });
 }
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modalNo').click(); });   // dışına dokununca vazgeç
-const confirmFast = () => confirmBox({ title:'Hızlı mod', ok:'Anladım, aç',
-  text:"Hızlı mod, gerçek tepe lambaları gibi saniyede 3'ten fazla (en fazla 12) flaş üretir. Bu hız, ışığa duyarlı epilepsisi olan kişilerde nöbet tetikleyebilir. Çevrenizde böyle biri varsa açmayın. Rahatsızlık hissederseniz hemen kapatın." });
+const confirmFast = () => confirmBox({ title:T('Hızlı mod'), ok:T('Anladım, aç'),
+  text:T("Hızlı mod, gerçek tepe lambaları gibi saniyede 3'ten fazla (en fazla 12) flaş üretir. Bu hız, ışığa duyarlı epilepsisi olan kişilerde nöbet tetikleyebilir. Çevrenizde böyle biri varsa açmayın. Rahatsızlık hissederseniz hemen kapatın.") });
 
 /* =====================================================================
    UYGULAMA DURUMU
@@ -1124,7 +1209,7 @@ THEMES.forEach(t => {
   const b = document.createElement('button'); b.className = 'theme'; b.dataset.id = t.id;
   const phase = i => t.order ? ' q' + t.order.findIndex(g => g.includes(i)) : '';
   const bar = t.modules.map((md, i) => `<i class="${['R','CL'].includes(md.g) && !t.order ? 'd' : ''}${phase(i)}" style="--c:${t.random ? '#c040ff' : COLORS[md.c]}"></i>`).join('');
-  b.innerHTML = `<div class="bar${t.random ? ' rnd' : ''}">${bar}</div><span class="last">SON KULLANILAN</span><b>${t.name}</b><small>${t.desc}</small>`;
+  b.innerHTML = `<div class="bar${t.random ? ' rnd' : ''}">${bar}</div><span class="last">${T('SON KULLANILAN')}</span><b>${t.name}</b><small>${t.desc}</small>`;
   b.addEventListener('click', () => openTheme(t));
   $('themes').appendChild(b);
 });
@@ -1159,7 +1244,7 @@ function buildPatternTiles(t){
 tileList($('sounds'), Object.entries(SOUNDS).map(([k, name]) => ({ k, name, sub:SOUND_SUB[k] })), k => {
   cfg.sound = k; save(); startSiren(k); refresh(); });
 $('sheetClose').addEventListener('click', () => { $('sheet').classList.add('closed'); refresh(); });
-chipList($('views'), { led:'LED Panel', wash:'Işık Paneli' }, k => { cfg.view = k; save(); renderer.configure(theme, k, fast); refresh(); });
+chipList($('views'), { led:T('LED Panel'), wash:T('Işık Paneli') }, k => { cfg.view = k; save(); renderer.configure(theme, k, fast); refresh(); });
 chipList($('power'), Object.fromEntries(Object.entries(POWER).map(([k, p]) => [k, p.name])), k => {
   cfg.power = k; save(); renderer.boost = POWER[k].v; refresh(); });
 
@@ -1169,7 +1254,7 @@ function setRate(r){ cfg.rate = clampRate(r); save(); engine.mult = mult(); refr
 function buildPresets(){
   const el = $('ratePresets'); el.innerHTML = '';
   [...limits().presets, 'max'].forEach(r => { const b = document.createElement('button'); b.dataset.k = r;
-    b.textContent = r === 'max' ? 'Maks' : String(r).replace('.', ',');
+    b.textContent = r === 'max' ? T('Maks') : dec(r);
     b.addEventListener('click', () => setRate(r === 'max' ? maxRate() : r)); el.appendChild(b); });
 }
 $('volume').value = Math.round(Sound.volume * 100);
@@ -1189,14 +1274,14 @@ function refresh(){
   mark($('patterns'), cfg.pattern); mark($('sounds'), cfg.sound); mark($('views'), cfg.view); mark($('power'), cfg.power);
   const r = $('rate'), max = maxRate();
   r.max = max; r.value = cfg.rate; r.style.setProperty('--p', ((cfg.rate - MIN_RATE) / (max - MIN_RATE) * 100) + '%');
-  $('rateNum').textContent = cfg.rate.toFixed(1).replace('.', ',');
-  $('rateUnit').textContent = cfg.rate >= max ? 'flaş / sn · maks' : 'flaş / sn';
-  $('fastSub').textContent = fast ? "Açık · 12 flaş/sn'ye kadar" : 'Kapalı · en fazla 3 flaş/sn (güvenli)';
+  $('rateNum').textContent = dec(cfg.rate.toFixed(1));
+  $('rateUnit').textContent = cfg.rate >= max ? T('flaş / sn · maks') : T('flaş / sn');
+  $('fastSub').textContent = fast ? T("Açık · 12 flaş/sn'ye kadar") : T('Kapalı · en fazla 3 flaş/sn (güvenli)');
   $('ratePresets').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === 'max' ? cfg.rate >= max : +b.dataset.k === cfg.rate && cfg.rate < max));
   $('volume').style.setProperty('--p', $('volume').value + '%'); $('volVal').textContent = $('volume').value + '%';
   $('fastSwitch').classList.toggle('on', fast); $('fastBadge').classList.toggle('on', fast);
   $('sirenIcon').innerHTML = icon(Sound.on ? 'stop' : 'play');
-  $('sirenLabel').textContent = Sound.on ? SOUNDS[cfg.sound] : 'Siren';
+  $('sirenLabel').textContent = Sound.on ? SOUNDS[cfg.sound] : T('Siren');
   $('btnSiren').classList.toggle('on', Sound.on);
   const open = !$('sheet').classList.contains('closed');
   $('btnSheet').classList.toggle('on', open); $('hud').classList.toggle('sheet-open', open);
@@ -1205,7 +1290,7 @@ function refresh(){
 /* ---------- Siren ---------- */
 function startSiren(k){
   Sound.on = Sound.play(k || cfg.sound);
-  if (Sound.on && Sound.volume === 0) toast("Ses seviyesi 0 — Ayarlar'dan açın", 2600);
+  if (Sound.on && Sound.volume === 0) toast(T("Ses seviyesi 0 — Ayarlar'dan açın"), 2600);
 }
 function toggleSiren(){
   if (Sound.on){ Sound.on = false; Sound.stop(); } else startSiren();
@@ -1276,7 +1361,7 @@ function showHud(){ $('hud').classList.remove('hidden'); $('live').classList.rem
 function hideHud(){
   $('hud').classList.add('hidden'); $('live').classList.add('nocursor'); $('sheet').classList.add('closed'); refresh();
   if (!store.get('hintShown')){ store.set('hintShown', 1);                     // ilk kullanımda bir kez ipucu
-    toast('İpucu: kontroller için ekrana dokunun · tema için sağa-sola kaydırın', 4200); }
+    toast(T('İpucu: kontroller için ekrana dokunun · tema için sağa-sola kaydırın'), 4200); }
 }
 const sheetOpen = () => !$('sheet').classList.contains('closed');
 function armHide(){ clearTimeout(hideT);
@@ -1325,11 +1410,11 @@ document.addEventListener('keydown', e => {
   else if (k === 'ArrowLeft' && !inInput) switchTheme(-1);
   else if ((k === 'ArrowUp' || k === 'ArrowDown') && !inInput){
     e.preventDefault(); setRate(cfg.rate + (k === 'ArrowUp' ? 1 : -1) * (fast ? 1 : .2));
-    toast('Hız: ' + cfg.rate.toFixed(1).replace('.', ',') + ' flaş/sn');
+    toast(T('Hız: ') + dec(cfg.rate.toFixed(1)) + T(' flaş/sn'));
   }
   else if (k >= '1' && k <= '9'){
     const b = $('patterns').querySelectorAll('button')[+k - 1];
-    if (b){ b.click(); toast('Desen: ' + PATTERNS[b.dataset.k].name); }
+    if (b){ b.click(); toast(T('Desen: ') + PATTERNS[b.dataset.k].name); }
   }
   else if (k === 's' || k === 'S'){ showHud(); $('btnSheet').click(); }
   else if (k === 'f' || k === 'F') $('btnFs').click();
@@ -1341,18 +1426,21 @@ document.addEventListener('keyup', e => {
 });
 
 /* ---------- Açılış uyarısı ve yardım ---------- */
-// Uyarı yalnızca ilk açılışta gösterilir; sonra (i) butonuyla "Yardım" olarak açılır
+// Uyarı yalnızca ilk açılışta gösterilir; sonra (i) butonuyla T("Yardım") olarak açılır
 function openInfo(){
-  $('intro').classList.add('info-mode'); $('btnOk').textContent = 'Kapat';
+  $('intro').classList.add('info-mode'); $('btnOk').textContent = T('Kapat');
   showScreen('intro'); $('intro').scrollTop = 0;
   try{ history.pushState({ info:true }, ''); }catch{}
 }
-function closeInfo(){ $('intro').classList.remove('info-mode'); $('btnOk').textContent = 'Anladım'; showScreen('home'); markLast(); }
+function closeInfo(){ $('intro').classList.remove('info-mode'); $('btnOk').textContent = T('Anladım'); showScreen('home'); markLast(); }
 $('btnOk').addEventListener('click', () => {
   if ($('intro').classList.contains('info-mode')){ history.state && history.state.info ? history.back() : closeInfo(); return; }
   store.set('accepted', 1); showScreen('home');
 });
 $('btnInfo').addEventListener('click', openInfo);
+// Dil değiştir: seçim kaydedilir, sayfa yeni dille yeniden açılır
+$('btnLang').textContent = LANG === 'tr' ? 'Language: English' : 'Dil: Türkçe';
+$('btnLang').addEventListener('click', () => { store.set('lang', LANG === 'tr' ? 'en' : 'tr'); location.reload(); });
 
 // Ana ekrana ekle (Android Chrome vb. destekliyorsa tek dokunuşla)
 let installEvt = null;
@@ -1364,9 +1452,9 @@ function updateInstall(){
   $('btnInstall2').hidden = !can;
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstall(); });
-window.addEventListener('appinstalled', () => { installEvt = null; updateInstall(); toast('Ana ekrana eklendi'); });
+window.addEventListener('appinstalled', () => { installEvt = null; updateInstall(); toast(T('Ana ekrana eklendi')); });
 async function installApp(){
-  if (!installEvt){ toast('Tarayıcı menüsünden “Ana ekrana ekle”yi seçin', 3200); return; }
+  if (!installEvt){ toast(T('Tarayıcı menüsünden “Ana ekrana ekle”yi seçin'), 3200); return; }
   installEvt.prompt(); try{ await installEvt.userChoice; }catch{}
   installEvt = null; updateInstall();
 }
@@ -1376,19 +1464,19 @@ $('btnInstall2').addEventListener('click', installApp);
 // Paylaş: telefonda paylaşım menüsü, bilgisayarda bağlantıyı kopyalar
 async function shareApp(){
   try{
-    if (navigator.share){ await navigator.share({ title:'Çakar & Siren', text:'Film, video ve eğlence için çakar ışığı ve siren', url:SITE_URL }); return; }
-    await navigator.clipboard.writeText(SITE_URL); toast('Bağlantı kopyalandı');
+    if (navigator.share){ await navigator.share({ title:T('Çakar & Siren'), text:T('Film, video ve eğlence için çakar ışığı ve siren'), url:SITE_URL }); return; }
+    await navigator.clipboard.writeText(SITE_URL); toast(T('Bağlantı kopyalandı'));
   }catch(err){ if (!err || err.name !== 'AbortError') toast(SITE_URL, 4000); }
 }
 $('btnShare').addEventListener('click', shareApp);
 
 // Ayarları sıfırla (onaylı)
 async function resetAll(){
-  const ok = await confirmBox({ title:'Ayarları sıfırla', ok:'Sıfırla', danger:true, ic:'reset',
-    text:'Tüm temaların desen, hız, siren sesi ve ışık gücü ayarları ile ses seviyesi ilk haline döner.' });
+  const ok = await confirmBox({ title:T('Ayarları sıfırla'), ok:T('Sıfırla'), danger:true, ic:'reset',
+    text:T('Tüm temaların desen, hız, siren sesi ve ışık gücü ayarları ile ses seviyesi ilk haline döner.') });
   if (!ok) return;
   try{ Object.keys(localStorage).filter(k => k.startsWith('cakar2:') && k !== 'cakar2:accepted').forEach(k => localStorage.removeItem(k)); }catch{}
-  Sound.setVolume(.7); $('volume').value = 70; markLast(); toast('Ayarlar sıfırlandı');
+  Sound.setVolume(.7); $('volume').value = 70; markLast(); toast(T('Ayarlar sıfırlandı'));
 }
 $('btnReset').addEventListener('click', resetAll);
 
