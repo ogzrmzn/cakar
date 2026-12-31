@@ -537,8 +537,8 @@ const THEMES = [
   // order: kendi T("Orijinal") deseni → 1. adım: kırmızı 1-3 + mavi 7-9 birlikte, 2. adım: kırmızı 4-6 + mavi 10-12 birlikte
   { id:'serit12',   name:T('12 LED Çakar'),      desc:T('Tek sıra, 6 kırmızı · 6 mavi'),            rows:1,
     modules:mods('R:L R:L R:L R:L R:L R:L B:R B:R B:R B:R B:R B:R'),
-    order:[[0,1,2,6,7,8],[3,4,5,9,10,11]], burst:3, power:'max', pattern:'orig', sound:'yelp' },   // power: varsayılan ışık gücü
-  { id:'beyazorta', name:T('Beyaz Ortalı'),      desc:T('Mavi-kırmızı, ortada beyaz flaşlar'),    modules:mods('B:L B:L B:L W:CL W:CR R:R R:R R:R'), pattern:'quad', sound:'phaser'},
+    order:[[0,1,2,6,7,8],[3,4,5,9,10,11]], burst:3, power:'max', pattern:'orig', sound:'yelp', fast:true, rate:5 },   // power: varsayılan ışık gücü · fast/rate: varsayılan gerçekçi hız ve flaş/sn
+  { id:'beyazorta', name:T('Beyaz Ortalı'),      desc:T('Mavi-kırmızı, ortada beyaz flaşlar'),    modules:mods('B:L B:L B:L W:CL W:CR R:R R:R R:R'), pattern:'quad', sound:'phaser', fast:true, rate:7.2 },
   { id:'klasik',    name:T('Mavi-Kırmızı'),      desc:T('Klasik, iki büyük lamba'),               modules:mods('B:L R:R'),                         pattern:'double', sound:'wail'  },
   { id:'ledbar',    name:T('LED Tepe Lambası'),  desc:T('Uzun ışık çubuğu, dörtlü hızlı flaş'),   modules:mods('B:L B:L B:L B:L R:R R:R R:R R:R'), pattern:'quad',   sound:'yelp'  },
   { id:'ambulans',  name:T('Kırmızı-Beyaz'),     desc:T('Ambulans tarzı'),                        modules:mods('R:L W:R'),                         pattern:'double', sound:'wail'  },
@@ -1278,7 +1278,7 @@ $('fastSwitch').addEventListener('click', async () => {
   fast = !fast;
   engine.setFast(fast); renderer.configure(theme, cfg.view, fast);
   cfg.rate = fast ? Math.max(cfg.rate, 6) : cfg.rate;
-  cfg.rate = clampRate(cfg.rate); engine.mult = mult(); save();
+  cfg.rate = clampRate(cfg.rate); cfg.fast = fast; engine.mult = mult(); save();
   buildPresets(); refresh();
 });
 
@@ -1320,7 +1320,8 @@ function openTheme(t, switching){
   if (!SOUNDS[cfg.sound]) cfg.sound = t.sound;
   if (!POWER[cfg.power]) cfg.power = t.power || 'normal';
   buildPatternTiles(t);
-  cfg.rate = clampRate(cfg.rateSet ? +cfg.rate : limits().presets[1]);   // hız seçilmediyse orta hız, seçildiyse kayıtlı hız
+  fast = typeof cfg.fast === 'boolean' ? cfg.fast : !!t.fast;            // gerçekçi hız temaya göre (kayıtlı ya da temanın varsayılanı)
+  cfg.rate = clampRate(cfg.rateSet ? +cfg.rate : (t.rate && !!t.fast === fast ? t.rate : limits().presets[1]));   // hız seçilmediyse temanın hızı / orta hız
   $('liveName').textContent = t.name;
   const [c1, c2] = t.random ? ['#c040ff', '#00d0ff'] : [COLORS[t.modules[0].c], COLORS[t.modules[t.modules.length - 1].c]];
   $('live').style.setProperty('--c1', c1); $('live').style.setProperty('--c2', c2);
