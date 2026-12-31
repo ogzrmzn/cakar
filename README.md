@@ -27,6 +27,9 @@ içinde taşıyan bir Android uygulaması.
 
 ## Sürüm 1.3
 
+- **Sadeleştirme:** *Akan*, *Strobe* ve *Dönüşüm* desenleri, *Turuncu* teması ve *Hi-Lo*, *Uyarı Bip*, *Parti* sesleri kaldırıldı. Kalan desenler: Orijinal (12 LED), Çift, Dörtlü, Döner · sesler: Wail, Yelp, Phaser.
+- **Hız:** her tema orta hızda (1,5 flaş/sn; gerçekçi hızda 6) açılır.
+
 - **Yeni uygulama ikonu:** parlak kırmızı çakar kubbesi, iki yanda mavi-kırmızı siren dalgaları (Android tüm boyutlar + uyarlanabilir ikon, web, Play Store).
 - **LED'lerin içi artık kendi renginde:** yanan LED'ler kırmızı ve mavi dolu yanıyor, ortada yalnızca hafif bir beyaz parlama var (tüm temalar, özellikle *Çok güçlü* ışıkta).
 
@@ -40,7 +43,7 @@ içinde taşıyan bir Android uygulaması.
 - **Ses kartına dokununca** o ses hemen çalar; siren çalarken butonda yumuşak bir halka döner.
 - **Geri tuşu** önce ayarlar panelini / yardım ekranını kapatır, sonra ana ekrana döner.
 - **Son kullanılan tema** ana ekranda rozetle işaretlenir.
-- **Klavye kısayolları** (bilgisayarda): Boşluk siren · H korna · ← → tema · ↑ ↓ hız · 1–7 desen · S ayarlar · F tam ekran · Esc geri.
+- **Klavye kısayolları** (bilgisayarda): Boşluk siren · H korna · ← → tema · ↑ ↓ hız · 1–4 desen · S ayarlar · F tam ekran · Esc geri.
 - İlk kullanımda bir kez ipucu; Android'de butonlarda hafif titreşim.
 - Siren ve korna sesleri boş zamanda önceden hazırlanır (ilk basışta bekleme olmaz); ses desteklenmiyorsa uyarı verilir.
 - **Daha akıcı çizim:** ekran boyu ışık efektleri renk başına tek seferde çizilir (çok bölmeli temalarda belirgin hız artışı).
